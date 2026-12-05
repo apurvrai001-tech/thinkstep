@@ -8,6 +8,6 @@ export default defineConfig({
     "server-only": fileURLToPath(new URL("./node_modules/next/dist/compiled/server-only/empty.js", import.meta.url)),
   } },
   test: {
-    coverage: { provider: "v8", include: ["lib/tutoring/**/*.ts"], exclude: ["lib/tutoring/**/*.test.ts", "lib/tutoring/types.ts"] },
+    coverage: { provider: "v8", include: ["lib/**/*.ts", "app/api/**/*.ts"], exclude: ["**/*.test.ts", "lib/tutoring/types.ts"] },
   },
 });

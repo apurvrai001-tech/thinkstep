@@ -2,7 +2,7 @@
 **Teach, Don't Tell.**
 
 ## Project overview
-A Binary Search learning companion for PromptWars × PW IOI. The current build displays the project introduction; the tested tutoring domain is ready for server-side integration.
+A Binary Search learning companion for PromptWars × PW IOI. The current build displays the project introduction; the tutoring API is implemented and covered by mocked tests. Live Gemini verification is pending.
 
 ## Problem statement
 A learner may find the target yet struggle to explain which comparison justified discarding half the array.
@@ -16,13 +16,13 @@ The official Concept Card supplies the exercise, reference trace and boundaries 
 ## Core features and implementation status
 | Available in source | Planned |
 |---|---|
-| Responsive introduction, deterministic tutoring policy, reference trace, validation contracts, summaries, reset and behavioral tests | Gemini assessment/generation, API integration and interactive tutoring workspace |
+| Responsive introduction, deterministic tutoring policy, Gemini assessment and guidance, encrypted run tokens, tutoring API and behavioral tests | Interactive tutoring workspace and live provider verification |
 
 ## Tutoring interaction flow
 The domain accepts up to three submissions per run. A correct trace ends the run. Clarifying on the first turn leaves one hint available. A legitimate solution request or an unsuccessful final attempt leads to the worked solution.
 
 ## AI architecture and prompt design
-Planned server-side Gemini prompts will use the Concept Card and the learner's attempt. The server will validate structured output. Application logic owns counters, permitted actions and understanding labels.
+Server-side Gemini assessment uses the Concept Card and the learner's attempt. The server validates structured assessment and guidance output. Application logic owns counters, permitted actions and understanding labels.
 
 ## Technology stack
 Next.js App Router, React, strict TypeScript and Tailwind CSS. The manifest includes Google Gen AI, Zod, Vitest with V8 coverage, Playwright Test and ESLint.
@@ -34,13 +34,13 @@ The shell lives in app/. The tutoring domain lives in lib/tutoring/; only exerci
 With Node 24.x and npm, run `npm ci`, then `npm run dev`. Open the local URL printed by Next.js.
 
 ## Environment configuration
-The shell requires no credentials. The empty entries in .env.example document future server configuration. Keep local values in an ignored .env.local file.
+The shell requires no credentials. To use the tutoring API, configure `GEMINI_API_KEY` and a 32-byte hex `RUN_STATE_SECRET` in ignored `.env.local`. The optional `GEMINI_MODEL` defaults to `gemini-2.5-flash-lite`. See [STATE.md](STATE.md) for the API contract and live smoke command.
 
 ## Testing and verification
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Use `npm run test:coverage` for domain coverage. Use `npm start` to serve a production build. See [STATE.md](STATE.md) for observed outcomes.
 
 ## Security and privacy
-The shell accepts no learner input and makes no provider requests. CI includes dependency auditing and a Git history secret scan.
+The API accepts bounded JSON and calls Gemini server-side. Run tokens encrypt private learner history and expire after 30 minutes. Previously issued valid tokens remain replayable until expiry. CI includes dependency auditing and a Git history secret scan.
 
 ## Accessibility
 The introduction uses an English document language, a main landmark, one heading and responsive typography.
@@ -52,7 +52,7 @@ Vercel is the intended host, subject to eligible no-cost terms. Public deploymen
 The local introduction is the only demonstration currently available.
 
 ## Known limitations
-The domain is implemented; provider integration and interactive tutoring UI are pending. The final-turn redirect interpretation awaits organizer confirmation.
+The interactive tutoring UI and live Gemini verification are pending. The final-turn redirect interpretation awaits organizer confirmation.
 
 ## Future scope
 After core verification, consider an animated trace and multilingual tutoring.
