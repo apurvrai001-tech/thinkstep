@@ -7,6 +7,7 @@
       "esnext"
     ],
     "strict": true,
+    "paths": { "@/*": ["./*"] },
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,

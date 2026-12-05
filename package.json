@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "hershey": "2.1.7",
     "next": "^16.3.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

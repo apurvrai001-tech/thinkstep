@@ -59,7 +59,7 @@ export function unsafeText(text: string, active: boolean): boolean {
     || referenceTrace.every(step => new RegExp(`\\b${step.value}\\b`).test(normalized));
 }
 
-export async function guide(t: Transition): Promise<GuidanceResult> {
+export async function guide(t: Transition, personalKey?: string): Promise<GuidanceResult> {
   const base = { response: t.response, guidance: deterministicGuidance(t), source: "rule_based" as const, fallback: false };
   const action = t.response.action;
   const current = t.run.turns.at(-1);
@@ -76,7 +76,8 @@ export async function guide(t: Transition): Promise<GuidanceResult> {
       data: { trustedTask: task, visibleExercise: exercise,
         untrustedCurrentSubmission: text, untrustedAssessment: current?.assessment,
         untrustedPreviousLearnerEvidence: t.run.turns.slice(0, -1).map(turn => turn.assessment) },
-      schema: z.toJSONSchema(outputSchema), maxOutputTokens: 800 }));
+      schema: z.toJSONSchema(outputSchema), maxOutputTokens: 800 }, personalKey));
+    if (personalKey && JSON.stringify(parsed).includes(personalKey)) throw new Error("unsafe guidance");
     const terminal = t.response.summaryRequired;
     if (Boolean(parsed.summary) !== terminal || parsed.evidenceQuotes.some(quote => !text.includes(quote))
       || unsafeText(parsed.guidance, !terminal)) throw new Error("unsafe guidance");

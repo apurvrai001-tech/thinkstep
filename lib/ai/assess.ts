@@ -8,10 +8,10 @@ import { assessmentPrompt } from "./assessment-prompt";
 const outputSchema = z.strictObject({ assessment: assessmentSchema });
 // Zod refinements remain enforced locally; JSON Schema describes structure.
 const outputJsonSchema = z.toJSONSchema(outputSchema);
-export async function assess(run: RunState, text: string) {
+export async function assess(run: RunState, text: string, personalKey?: string) {
   const raw = await generateJson({ system: assessmentPrompt, schema: outputJsonSchema,
     data: { untrustedCurrentSubmission: text,
-      untrustedPreviousSubmissions: run.turns.map(turn => turn.submission) }, maxOutputTokens: 1800 });
+      untrustedPreviousSubmissions: run.turns.map(turn => turn.submission) }, maxOutputTokens: 1800 }, personalKey);
   const parsed = outputSchema.safeParse(raw);
   if (!parsed.success) throw new ProviderError("invalid_output");
   const assessment = parsed.data.assessment;

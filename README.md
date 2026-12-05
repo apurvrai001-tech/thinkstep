@@ -2,7 +2,7 @@
 **Teach, Don't Tell.**
 
 ## Project overview
-A Binary Search learning companion for PromptWars × PW IOI. The current build displays the project introduction; the tutoring API is implemented and covered by mocked tests. Live Gemini verification is pending.
+A Binary Search learning companion for PromptWars × PW IOI. The Nomi interactive workspace is integrated with the deterministic tutoring backend and Gemini API.
 
 ## Problem statement
 A learner may find the target yet struggle to explain which comparison justified discarding half the array.
@@ -16,7 +16,7 @@ The official Concept Card supplies the exercise, reference trace and boundaries 
 ## Core features and implementation status
 | Available in source | Planned |
 |---|---|
-| Responsive introduction, deterministic tutoring policy, Gemini assessment and guidance, encrypted run tokens, tutoring API and behavioral tests | Interactive tutoring workspace and live provider verification |
+| Nomi interactive workspace (onboarding, dual-canvas whiteboard, voice/text input), deterministic tutoring policy, Gemini assessment and guidance, default/personal key modes, encrypted run tokens, tutoring API and behavioral tests | Public deployment |
 
 ## Tutoring interaction flow
 The domain accepts up to three submissions per run. A correct trace ends the run. Clarifying on the first turn leaves one hint available. A legitimate solution request or an unsuccessful final attempt leads to the worked solution.

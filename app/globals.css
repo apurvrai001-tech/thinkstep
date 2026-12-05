@@ -1,7 +1,163 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
 
-body {
-  background: #f7f7ef;
-  color: #183b32;
-  font-family: Inter, system-ui, sans-serif;
+:root {
+  --font-plex: 'IBM Plex Sans';
+  --font-space: 'Space Grotesk';
+  --font-kalam: 'Kalam';
+}
+
+@theme {
+  --font-sans: var(--font-plex), 'Helvetica Neue', sans-serif;
+  --font-display: var(--font-space), 'Helvetica Neue', sans-serif;
+  --font-hand: var(--font-kalam), cursive;
+  --color-night-950: #11120f;
+  --color-night-900: #181916;
+  --color-night-800: #232420;
+  --color-sun: #f5d66f;
+  --color-cyan: #91d5e1;
+  --color-paper: #f7f4e9;
+  --color-cream: #f4f2eb;
+  --color-ink: #15202b;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: #11120f;
+    -webkit-tap-highlight-color: rgb(245 214 111 / 0.12);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  body {
+    min-width: 320px;
+    overflow-x: hidden;
+    font-family: var(--font-plex), 'Helvetica Neue', sans-serif;
+    background: #11120f;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  ::selection {
+    background: #f5d66f;
+    color: #11120f;
+  }
+}
+
+@keyframes listen-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(145 213 225 / 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgb(145 213 225 / 0);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes voice-wave {
+  0%,
+  100% {
+    height: 4px;
+    opacity: 0.45;
+  }
+  50% {
+    height: 16px;
+    opacity: 1;
+  }
+}
+
+.animate-listen {
+  animation: listen-pulse 1.5s ease-in-out infinite;
+}
+
+.animate-voice-wave {
+  animation: voice-wave 720ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-enter {
+  animation: enter 280ms ease-out both;
+}
+
+.whiteboard-grid {
+  background-color: #f7f4e9;
+  background-image:
+    linear-gradient(rgb(21 32 43 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(21 32 43 / 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 999px;
+  background: #f5d66f;
+  color: #11120f;
+  padding: 10px 16px;
+  font:
+    700 14px/1.2 var(--font-plex),
+    sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -5,6 +5,7 @@ export default defineConfig({
   // Next enforces this poison-pill import at the client boundary. Unit tests
   // execute trusted server modules using Next's own empty server entry.
   resolve: { alias: {
+    "@": fileURLToPath(new URL("./", import.meta.url)),
     "server-only": fileURLToPath(new URL("./node_modules/next/dist/compiled/server-only/empty.js", import.meta.url)),
   } },
   test: {

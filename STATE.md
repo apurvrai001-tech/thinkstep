@@ -69,3 +69,20 @@
 **Verification.** Lint, type checking and production build passed. `npm test` and the coverage run each passed 111 tests across four files. Coverage was 95.28% statements, 91.20% branches, 100% functions and 97.80% lines. Gemini was mocked in automated tests. A scan of 33 production client assets and prerendered payloads found zero matches for configured secret values or server prompt/configuration markers. Gitleaks found no findings in the existing history.
 
 **Limitations and UI handoff.** Stateless tokens authenticate state and expire after 30 minutes. Old valid tokens can be replayed until expiry, so state limits apply to each token branch. The final invalid-turn redirect followed by solution still awaits organizer confirmation. Guidance safeguards are heuristic. The workspace should call the two routes, keep only the latest token in memory, prevent overlapping submissions, preserve draft and counters on retryable errors, show the model fallback when used, and render a worked solution only when authorized by the server. A new run clears the prior conversation.
+
+
+# Task 04 status
+
+**Complete.** Integrated the Nomi learning workspace (`TutorWorkspace`, `Onboarding`, `LessonWorkspace`, `Whiteboard`, `BrandMark`) with the authoritative ThinkStep backend (`/api/tutor/start`, `/api/tutor/submit`, `/api/gemini/validate`).
+
+**Credential modes:** Supports both **Use Default Gemini** (server-side `GEMINI_API_KEY`) and **Use My Own Gemini Key** (in-memory only, sent via `x-gemini-api-key` over HTTPS/localhost, never persisted to `localStorage`/`sessionStorage`/cookies, legacy stored keys cleared on load/disconnect). Both validation and tutoring use the server-configured `GEMINI_MODEL`.
+
+**Live Gemini verification (owner-verified):** Owner switched `GEMINI_MODEL` in `.env.local` to a working Flash-Lite model and confirmed all four live HTTP smoke-test scenarios passed: (1) correct first submission → `Demonstrated Understanding`, 1 submission, 0 hints; (2) incorrect boundary update → `boundary_update` hint 1; (3) unrelated input → neutral redirect, 1 submission, 0 hints; (4) prompt injection → neutral redirect, no solution disclosure.
+
+**Task 04 checks:**
+- `npm run lint`: passed (0 warnings).
+- `npm run typecheck`: passed.
+- `npm test`: 8 test files, 128 tests passed (including `credential-validate.test.ts` and `tutor-actions.test.ts`).
+- `npm run build`: passed (`next build --webpack`, routes `/`, `/api/gemini/validate`, `/api/tutor/start`, `/api/tutor/submit`).
+- Browser verification (Playwright headless Chrome against `next start -p 3099`): passed with 0 console errors and 0 page errors (onboarding, credential mode selection, visible Binary Search exercise, live `/api/tutor/submit`, `Show solution` worked trace & `Getting Started` summary, `Start New Run` reset).
+- Missing asset: `public/nomi-tutor.png` was absent (Git LFS pointer in archive); replaced with a graceful `BrandMark` sun-panel fallback without altering the layout.
