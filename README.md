@@ -34,7 +34,7 @@ The shell lives in app/. The tutoring domain lives in lib/tutoring/; only exerci
 With Node 24.x and npm, run `npm ci`, then `npm run dev`. Open the local URL printed by Next.js.
 
 ## Environment configuration
-The shell requires no credentials. To use the tutoring API, configure `GEMINI_API_KEY` and a 32-byte hex `RUN_STATE_SECRET` in ignored `.env.local`. The optional `GEMINI_MODEL` defaults to `gemini-2.5-flash-lite`. See [STATE.md](STATE.md) for the API contract and live smoke command.
+The shell requires no credentials. To use the tutoring API, configure `GEMINI_API_KEY` and a 32-byte hex `RUN_STATE_SECRET` in ignored `.env.local`. The optional `GEMINI_MODEL` defaults to `gemini-2.5-flash-lite`. The current local model override is `gemini-flash-latest`. See [STATE.md](STATE.md) for the API contract, live smoke commands and verification status.
 
 ## Testing and verification
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Use `npm run test:coverage` for domain coverage. Use `npm start` to serve a production build. See [STATE.md](STATE.md) for observed outcomes.

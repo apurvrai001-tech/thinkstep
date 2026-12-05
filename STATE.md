@@ -52,7 +52,7 @@
 
 # Task 03 status
 
-**Complete with documented limitations.** The recovered server implementation passes automated verification. Live Gemini verification is blocked because `GEMINI_API_KEY` is missing. The configured model is `gemini-2.5-flash-lite` and the run secret is present. Neither model availability nor live behavior was verified. The IST clock read 12:29:54 on December 5, 2026, within the 14:00 competition deadline.
+**Complete with documented limitations.** The recovered server implementation passes automated verification. The local Gemini key and run-state secret are present, and the configured model is `gemini-flash-latest`. In the Codex shell, the installed Gemini SDK returned `ENOTFOUND` during model lookup and the live HTTP smoke script could not connect to the running ThinkStep server because loopback requests returned `EPERM`. Provider compatibility and live tutoring behavior remain unverified. The December 5, 2026 verification started at 12:46:47 IST, before the 14:00 IST deadline.
 
 **Implementation.** `lib/ai/` contains the server-only Google Gen AI adapter, Concept Card assessment, policy-scoped guidance prompts, structured output validation and deterministic guidance fallback. `lib/server/` handles encrypted run tokens, request validation, orchestration and sanitized failures. `app/api/tutor/` exposes the two POST handlers. The existing domain remains authoritative for budgets, actions, disclosure and labels.
 
@@ -64,7 +64,7 @@
 - `guidance` is display text. `source.assessment` and `source.guidance` identify `gemini` or `rule_based`. `source.fallback` flags failed model guidance that was replaced by deterministic text.
 - Errors return `{ error: { code, message, retryable, attemptConsumed: false } }`. Retain the existing token and counters on retryable errors. Start again for expired, invalid or completed tokens. On success, replace the token and display the server projection.
 
-**Environment and live checks.** Use Node 24, an ignored `.env.local` with a valid free-tier Gemini API key, an optional model override and a 32-byte run-state secret encoded as 64 hex characters. Once the key is available, run `npm run dev` and `node scripts/smoke-tutor.mjs` in separate terminals. The correct first submission, misconception hint and unrelated redirect were all blocked before provider execution during this task.
+**Environment and live checks.** Use Node 24, an ignored `.env.local` with a valid free-tier Gemini API key, an optional model override and a 32-byte run-state secret encoded as 64 hex characters. Run `npm run dev` and `node scripts/smoke-tutor.mjs http://localhost:3000` in separate regular Mac terminals. The script checks the correct first submission, misconception hint and unrelated redirect. Append `--injection-only` after the base URL to verify the instruction-override redirect in one separate model call. The Codex network failures blocked all live scenarios before provider execution. The instruction-override route is covered by a mocked integration test.
 
 **Verification.** Lint, type checking and production build passed. `npm test` and the coverage run each passed 111 tests across four files. Coverage was 95.28% statements, 91.20% branches, 100% functions and 97.80% lines. Gemini was mocked in automated tests. A scan of 33 production client assets and prerendered payloads found zero matches for configured secret values or server prompt/configuration markers. Gitleaks found no findings in the existing history.
 
