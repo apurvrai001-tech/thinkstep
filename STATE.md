@@ -1,10 +1,10 @@
 # Task 01 status
 
-**Current task:** Project foundation and engineering governance. The foundation is implemented. The owner verified the dependency audit and production server startup in the regular Mac terminal. Browser rendering and interaction verification remain open.
+**Foundation:** Project foundation and engineering governance. The foundation is implemented and committed. The owner verified the dependency audit and production server startup in the regular Mac terminal and supplied a Chrome screenshot confirming the desktop shell renders at localhost:3000. Mobile rendering, browser console checks and browser automation remain unverified.
 
 **Completed:** Verified the existing manifest, npm lockfile and installed packages. Added the introduction, strict compiler and CSS configuration, linting, test discovery, CI, safe environment example and documentation. The root coding instructions implement the original task brief.
 
-**Decisions:** Use the existing Node 24.x manifest, npm lockfile and webpack build script. Generate Next route types before standalone type checking. Use the Vitest ESM configuration extension and allow an empty suite for this foundation only. Keep the shell static and credential-free. Retain the approved AI/state-machine split for future work.
+**Decisions:** Use the existing Node 24.x manifest, npm lockfile and webpack build script. Generate Next route types before standalone type checking. Use the Vitest ESM configuration extension; the foundation-only empty-suite allowance was removed in Task 02. Keep the shell static and credential-free. Retain the approved AI/state-machine split for future work.
 
 | Acceptance check | Observed outcome |
 |---|---|
@@ -14,10 +14,38 @@
 | Test tooling | npm test and npm run test:coverage exited 0 with no test files. No application coverage claim. |
 | Build and rendering | npm run build succeeded with Next 16.5.0. Parsed production HTML and verified all three required visible strings inside main. English document language and responsive shell present. |
 | Production server startup | Owner-verified in the regular Mac terminal: npm start succeeded with Next.js 16.5.0 at http://localhost:3000, reporting ready in 130 ms. The earlier EPERM binding failure was specific to the restricted execution environment. This update records the owner's result; the agent did not rerun startup. |
-| Live browser | Actual browser rendering, interactions and mobile behavior remain unverified. Successful server startup and the earlier production-HTML inspection do not establish browser verification. The reported 130 ms is server readiness timing only. |
+| Live browser | Owner-supplied Chrome screenshot confirms desktop shell rendering at localhost:3000. Mobile rendering, browser console checks, interactions and browser automation remain unverified. The reported 130 ms is server readiness timing only. |
 | Dependency audit | Owner-verified in the regular Mac terminal: npm audit reported 0 vulnerabilities. The earlier agent attempt failed with registry ENOTFOUND. This update records the owner's successful audit; the agent did not rerun it. |
 | CI | Workflow configured. Hosted execution awaits a future authorized publication. |
 | Secrets and repository hygiene | Gitleaks 8.30.1 scanned the staged changes with no findings. Verified empty example values; ignored real environment files, generated output, caches and installed dependencies. |
-| Git | Single main branch selected, 17 staged files under 0.31 MB, no remote. The owner confirmed the 14:00 IST deadline. The owner reports the official problem was visible by 10:05 IST. Git metadata was created at 10:34:13 IST. An 11:00 start is inferred from the duration and deadline only. Organizer acceptance of this start time is unconfirmed; the commit remains pending. |
+| Git | Foundation commit `eea414ed15a07b8a44e7550dc6c55a9d8540b116` already existed when Task 02 resumed; verified title and timestamp (2026-12-05 11:24:33 IST). Preserved without amendment or duplicate commit. Branch main, no remote. Owner explicitly confirmed ongoing competition and repository eligibility. |
 
-**Pending:** Browser rendering and interaction checks, explicit competition eligibility confirmation and authorization for the foundation commit. Future tutoring, AI integration and deployment require separate authorization. The third-turn redirect interpretation is open for organizer confirmation.
+**Pending foundation checks:** Mobile rendering, browser console checks, browser automation and hosted CI. Desktop rendering and eligibility are owner-confirmed; they are not agent-run browser or organizer verification.
+
+# Task 02 status
+
+**Implementation:** Complete. Pure deterministic transitions, strict Zod submission/assessment/summary contracts, typed reference trace, evidence-linked reasoning gaps, terminal summaries and client-safe exercise/projection are implemented. No provider calls, routes or tutoring UI added.
+
+**Time and authorization:** At inspection, both the local system clock and explicit Asia/Kolkata clock reported 2026-12-05 11:30:45 IST (+0530), before the owner's confirmed 14:00 IST deadline. No time-source conflict observed. The owner authorized both commits and confirmed repository eligibility. The existing foundation commit was preserved; its full content was scanned with Gitleaks with no findings.
+
+**Modules:** `lib/tutoring/exercise.ts` is client-safe. `concept-card.ts` holds authoritative content and trace. `schemas.ts` defines strict external contracts and evidence links. `types.ts` defines run/action/transition contracts. `policy.ts` controls all transitions. `summary.ts` provides a deterministic one-step recommendation. `policy.test.ts` verifies behavior and sequence invariants. Both policy and reference content use Next's `server-only` boundary; Vitest aliases that marker to Next's empty server entry. No dependencies added.
+
+**Interface:** `createRun()`, `evaluateTransition(current, event, assessmentInput?)`, `resetRun()`. State is trusted and server-owned; submission and assessment input are runtime-validated. The `response` projection carries action, status, counters, remaining budgets, worked-solution authorization and summary requirement. Never serialize the private `run` or accept it directly from a client. Explicit `show_solution` and empty-message events need no AI assessment.
+
+**Policy decisions:** Three accepted submissions maximum; clarification only on genuinely ambiguous turn one; two hints maximum, reduced to one after clarification; earliest evidenced trace gap selected for guidance. Empty/off-topic/injection input consumes a turn without a hint. Correct practice answers terminate without demanding extra theory. Provider data cannot include counters, actions, labels or reveal decisions. Invalid transport/assessment data throws before acceptance. Completed runs reject further events without mutation; reset constructs entirely fresh state. Summaries describe observed outcomes rather than claiming inability merely because a learner requested the solution.
+
+**Specification assumption:** As recorded in PROJECT.md, final empty/off-topic/injection input produces a neutral redirect followed by terminal worked solution and Getting Started. This remains an organizer-confirmation assumption, not a verified official requirement. PROJECT.md and AGENTS.md were preserved.
+
+| Task 02 verification | Actual outcome |
+|---|---|
+| Runtime | Node v24.22.3 from the existing Codex runtime, selected via PATH. Default Node v25.2.1 was not used for checks. |
+| Lint | Passed with zero warnings. Initial run picked up two generated coverage-file warnings; fixed by excluding coverage output in ESLint. |
+| Type checking | `npm run typecheck` passed. |
+| Tests | `npm test`: 45 tests passed in one test file. All requested scenarios covered, plus exhaustive combinations of ten event/assessment variants through terminal rejection. |
+| Coverage | `npm run test:coverage`: 45 tests passed; domain statements 98.46% (64/65), branches 94.66% (71/75), functions 100% (12/12), lines 100% (53/53). Type-only declarations and test files excluded. No arbitrary threshold introduced. |
+| Build | `npm run build` passed; production shell remains static. No browser or hosted CI claim. |
+| Secrets | Gitleaks 8.30.1: existing foundation commit and staged Task 02 diff both scanned with no findings. Reviewed staged files: no generated output, installed dependencies or credentials tracked; only the empty environment example remains tracked. |
+
+**Known limitations:** Semantic correctness, legitimate-request versus injection classification, genuine need for clarification, and neutral/non-spoiling natural-language generation belong to Task 03. Quotes are verified against the submitted text and gaps must reference evidence; the policy cannot itself prove an assessor's interpretation. Summary schema enforces one next-step field, while provider prose will still require semantic validation to keep it to one actionable step and preserve the policy-owned label. Do not expose private history or allow client-supplied run state in the future API.
+
+**Next bounded task:** Server-side Gemini assessment and guidance using the authoritative card, validated contracts and policy-owned action/label. Integration must handle provider failures without consuming attempts, enforce allowed hint/clarification content, and release only the approved response projection. UI and deployment remain separate work. Task 03 has not started.
