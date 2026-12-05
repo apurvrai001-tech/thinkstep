@@ -86,3 +86,17 @@
 - `npm run build`: passed (`next build --webpack`, routes `/`, `/api/gemini/validate`, `/api/tutor/start`, `/api/tutor/submit`).
 - Browser verification (Playwright headless Chrome against `next start -p 3099`): passed with 0 console errors and 0 page errors (onboarding, credential mode selection, visible Binary Search exercise, live `/api/tutor/submit`, `Show solution` worked trace & `Getting Started` summary, `Start New Run` reset).
 - Missing asset: `public/nomi-tutor.png` was absent (Git LFS pointer in archive); replaced with a graceful `BrandMark` sun-panel fallback without altering the layout.
+
+# Build warning review — 2026-12-05
+
+Reviewed `protobufjs@7.6.6` postinstall and added a version-pinned npm `allowScripts` entry. In an isolated clean install, the protobufjs warning no longer appeared; Node 24 tests (128), typecheck and build passed. Lint reported three pre-existing React effect errors, also present with the original manifest. The Vercel `cache-dir` warning remains unverified for a project-side fix. Changes are local and have not been pushed or deployed.
+
+# Integrated release hardening (before 16:00 IST extension) — 2026-12-05
+
+Integrated verified enhancements from `thinkstep-enhanced` into the primary competition repository while preserving Git history, `allowScripts` (`protobufjs@7.6.6`), and the existing Vercel integration (`https://thinkstep-nine.vercel.app`).
+
+**Integrated improvements:**
+- Resolved all 3 `react-hooks/set-state-in-effect` ESLint errors in `LessonWorkspace.tsx` and `Whiteboard.tsx` that caused GitHub Actions Run `47499583252` on `0ac55fe` to fail.
+- Fixed brittle `guide.ts` heuristics (`unsafeText` active-only trace-value check, iteration-1 allowances, whitespace-normalized quotes, multi-step `nextStep` check), upgraded prompt to `thinkstep-guidance-v2`, added `GuidanceFallbackReason` diagnostics, and grounded `lib/tutoring/summary.ts` fallback explanations in verified learner quotes/gaps.
+- Added conditional `inert` + focus restoration + `Escape` close on the mobile conversation drawer (`LessonWorkspace.tsx`), synchronous `submittingRef` duplicate-submission guard, and Level 2 board cue differentiation (`lib/board/tutor-actions.ts`).
+- Added `Sec-Fetch-Site` validation (`lib/server/http.ts`) and anonymous `runId`/`turnVersion` binding (`lib/server/run-token.ts`).
