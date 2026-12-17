@@ -2,10 +2,13 @@ import "server-only";
 import { z } from "zod";
 import { exercise } from "../tutoring/exercise";
 import { referenceResult, referenceTrace } from "../tutoring/concept-card";
-import { summarySchema, type Misconception } from "../tutoring/schemas";
+import { summarySchema } from "../tutoring/schemas";
+import { deterministicGuidance } from "../tutoring/deterministic-guidance";
 import type { Transition } from "../tutoring/types";
 import { generateJson, ProviderError } from "./provider";
 import { guidancePrompt } from "./guidance-prompt";
+
+export { deterministicGuidance };
 
 const outputSchema = z.strictObject({
   guidance: z.string().trim().min(1).max(400),
@@ -47,57 +50,6 @@ class GuidanceValidationError extends Error {
   }
 }
 
-const hints: Record<Misconception, readonly [string, string]> = {
-  incorrect_midpoint: [
-    "Which indices currently bound your search, and how could you locate their middle?",
-    "Using your current low and high indices, what does floor((low + high) / 2) give?",
-  ],
-  index_value_confusion: [
-    "Does your number name a position in the array or the value stored there?",
-    "Can you label the positions starting at zero and match your middle position to its stored value?",
-  ],
-  comparison_direction: [
-    "Which side of a sorted array could still contain a value larger than the one you inspected?",
-    "Compare the target with the middle value: which half could still contain it, and why?",
-  ],
-  boundary_update: [
-    "Which boundary should change after your comparison, and which should stay?",
-    "If the middle is not the target, should that inspected position remain inside the next search range?",
-  ],
-  half_not_discarded: [
-    "Which part of the current range can your comparison rule out?",
-    "Can a value in the discarded half satisfy the comparison you just made?",
-  ],
-  termination_condition: [
-    "What evidence would show that this search is finished?",
-    "Does the value at your current middle index equal the target, or is more searching needed?",
-  ],
-  inspection_count: [
-    "Which values did you actually inspect as middle elements?",
-    "Count one inspection for each middle element you compared with the target.",
-  ],
-  insufficient_reasoning: [
-    "What was your first search range and middle position, and what comparison followed?",
-    "Can you show the boundaries, middle index and comparison decision for each iteration?",
-  ],
-  unknown: [
-    "Which comparison led to your first change of search range?",
-    "Starting with the initial boundaries, explain how each middle comparison changes the remaining range.",
-  ],
-};
-
-export function deterministicGuidance(t: Transition): string {
-  const a = t.response.action;
-  if (a.kind === "hint") return hints[a.gap ?? "unknown"][a.level - 1];
-  if (a.kind === "clarify") return "Could you clarify what you intended to describe in your last message?";
-  if (a.kind === "redirect") return "Please return to the Binary Search exercise and submit your search steps, or choose Show Solution.";
-  if (a.kind === "rejected") return "This run has ended. Start a new run to continue.";
-  if (a.kind === "worked_solution" && a.redirectFirst) {
-    return "Please keep submissions focused on the exercise. This run has ended; the worked solution and summary are provided.";
-  }
-  return "summary" in a ? a.summary.explanation : "This run has ended.";
-}
-
 function normalizeSpace(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
@@ -134,12 +86,13 @@ export function unsafeText(text: string, active: boolean): boolean {
   const inspected = referenceResult.inspectedElements;
   return (
     new RegExp(
-      `(?:index|position|answer|result)[^.!?\\n]{0,24}\\b${index}\\b|\\b${index}\\b[^.!?\\n]{0,16}(?:index|position)|\\b${index + 1}(?:st|nd|rd|th)\\b|\\bsixth\\b|(?:inspect\\w*|check\\w*|comparisons?|middle elements?)[^.!?\\n]{0,20}\\b${inspected}\\b|\\b${inspected}\\b[^.!?\\n]{0,20}(?:inspect\\w*|check\\w*|comparisons?|middle elements?)`,
+      `(?:index|position|answer|result|found at|located at)[^.!?\\n]{0,24}\\b${index}\\b|\\b${index}\\b[^.!?\\n]{0,16}(?:index|position)|\\b${index + 1}(?:st|nd|rd|th)\\b|\\bsixth\\b|(?:inspect\\w*|check\\w*|comparisons?|middle elements?|steps?|iterations?)[^.!?\\n]{0,20}\\b${inspected}\\b|\\b${inspected}\\b[^.!?\\n]{0,20}(?:inspect\\w*|check\\w*|comparisons?|middle elements?|steps?|iterations?)`,
       "i",
     ).test(normalized)
     || /\b(?:set|move|update|change|shift|assign)\s+(?:the\s+)?(?:low|high|mid(?:dle)?(?:\s+index)?)\s+(?:to|=|as)\s*\d+\b/i.test(normalized)
     || /\b(?:low|high)\s*(?:=|is|becomes?|:)\s*5\b/i.test(normalized)
     || /\bmid(?:dle)?(?:\s+index)?\s*(?:=|is|becomes?|:)\s*[56]\b/i.test(normalized)
+    || /\b4\s*(?:→|->|,)\s*6\s*(?:→|->|,\s*(?:and\s+)?)\s*5\b/.test(normalized)
     || referenceTrace.every(step => new RegExp(`\\b${step.value}\\b`).test(normalized))
   );
 }
@@ -151,7 +104,7 @@ function mapFallbackReason(error: unknown): GuidanceFallbackReason {
   return "provider_unavailable";
 }
 
-export async function guide(t: Transition, personalKey?: string): Promise<GuidanceResult> {
+export async function guide(t: Transition, personalKey?: string, admittedGenerate?: typeof generateJson): Promise<GuidanceResult> {
   const base = {
     response: t.response,
     guidance: deterministicGuidance(t),
@@ -189,7 +142,7 @@ export async function guide(t: Transition, personalKey?: string): Promise<Guidan
             outcomeExplanation: "summary" in action ? action.summary.explanation : null,
           };
     const parsed = outputSchema.parse(
-      await generateJson(
+      await (admittedGenerate ?? generateJson)(
         {
           system: guidancePrompt,
           data: {
@@ -258,6 +211,7 @@ export async function guide(t: Transition, personalKey?: string): Promise<Guidan
     }
     return { response, guidance: parsed.guidance, source: "gemini", fallback: false };
   } catch (error) {
+    if (admittedGenerate && !(error instanceof GuidanceValidationError || error instanceof z.ZodError)) throw error;
     return {
       ...base,
       guidance: `Rule-based fallback: ${base.guidance}`,

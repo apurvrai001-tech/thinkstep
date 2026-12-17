@@ -1,9 +1,6 @@
-import { requestCredential } from "../../../../lib/server/request-credential";
-import { submitRun } from "../../../../lib/server/tutor-service";
-import { errorResponse, json, readJson } from "../../../../lib/server/http";
+import { tutorApi } from "../../../../lib/server/tutor-api";
+import { getTutorOrchestration } from "../../../../lib/server/tutor-api-config";
+
 export const runtime = "nodejs";
-export const maxDuration = 30;
-export async function POST(request: Request) {
-  try { return json(await submitRun(await readJson(request), requestCredential(request))); }
-  catch (error) { return errorResponse(error); }
-}
+export const maxDuration = 60;
+export const POST = tutorApi(getTutorOrchestration).submit;

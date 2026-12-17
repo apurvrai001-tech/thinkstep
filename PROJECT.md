@@ -1,5 +1,7 @@
 # ThinkStep product specification
 
+**Status:** Existing product specification with unresolved interpretation below. Architecture and schema proposals are documented separately and remain DRAFT until approved.
+
 Teach, Don't Tell. Help beginners explain Binary Search through contextual assessment, misconception detection, progressive hints and evidence-based feedback. The official Binary Search Concept Card is the sole learning authority.
 
 ## Practice and assessment
@@ -20,7 +22,7 @@ Every submitted learner message consumes one of three turns. Empty, off-topic an
 
 A correct answer ends the run immediately. Treat partial answers as incorrect for flow and target the missing reasoning. Turn 1 may ask one neutral clarification for missing information. Any clue-bearing response counts as a hint. Give up to two progressively more informative hints, limited to one if clarification was used. An explicit legitimate solution request consumes the current turn, reveals the worked solution and ends the run. Reveal the solution and summary after an unsuccessful final attempt. Never accept a fourth turn. Start New Run resets counters, clarification, assessment and conversation state.
 
-**Open interpretation for organizer confirmation.** On a third empty, off-topic or injection-style submission, the proposal is a neutral redirect followed by the worked solution and completion with no extra turn or hint.
+**Open interpretation for owner/organizer confirmation.** The historical rule proposed a neutral redirect followed by the worked solution on a third empty, off-topic or injection-style submission. Confirm whether that is intended. Current uncommitted policy behavior may differ; inspect STATE.md and the actual working tree before relying on this rule. No change to the frozen public submission is implied.
 
 | Understanding label | Evidence |
 |---|---|

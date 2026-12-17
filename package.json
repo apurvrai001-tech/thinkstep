@@ -1,6 +1,6 @@
 {
   "name": "thinkstep",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": ">=24.0.0 <25"
@@ -14,13 +14,16 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test": "vitest run && node --test work/browser-disclosure.regression.mjs",
+    "test:coverage": "vitest run --coverage",
+    "demo": "node work/demo/launch.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "@upstash/redis": "1.41.1",
     "hershey": "2.1.7",
     "next": "^16.3.0",
+    "pg": "8.23.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "zod": "^4.6.7"
@@ -29,6 +32,7 @@
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.0.0",
+    "@types/pg": "8.23.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.3",
     "@vitest/coverage-v8": "5.1.2",

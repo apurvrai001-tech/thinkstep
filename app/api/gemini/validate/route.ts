@@ -10,6 +10,9 @@ export async function POST(request: Request) {
     z.strictObject({}).parse(await readJson(request))
     const personalKey = requestCredential(request)
     const mode = personalKey ? 'personal' : 'default'
+    if (process.env.THINKSTEP_FRESH_STAGING === '1') {
+      return json({ ok: false, mode, reasonCode: 'provider_unavailable' }, 503)
+    }
     if (!personalKey && !process.env.GEMINI_API_KEY?.trim()) {
       return json({ ok: false, mode, reasonCode: 'not_configured' }, 503)
     }

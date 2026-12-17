@@ -1,0 +1,346 @@
+{
+  "count": 68,
+  "bytes": 2005056,
+  "files": [
+    {
+      "path": "public/nomi-audio/lesson.mp3",
+      "bytes": 85248,
+      "sha256": "9318b84db1061069211b5f84a46ebea52d4fb41a05e9c672ab18ce8a72f72c2d"
+    },
+    {
+      "path": "public/nomi-audio/preview.mp3",
+      "bytes": 44544,
+      "sha256": "2954f6ee63aab522e02d6f502fc39d059bd06a829c9a2e073ef8276297a59bb2"
+    },
+    {
+      "path": "public/nomi-audio/welcome.mp3",
+      "bytes": 28992,
+      "sha256": "fe8107c3fde785f98e64880d46271d3645fe679ee3e9231a2e13061eda45b638"
+    },
+    {
+      "path": "work/demo/narration/050f75d09b125af27c5ca0719b3ba4322a046952491607fd135a75fa8cf46432.mp3",
+      "bytes": 17088,
+      "sha256": "3aad0268ce99d937136307d79bcb15cc429887ba6498ff516ec0f926756ca0d0"
+    },
+    {
+      "path": "work/demo/narration/084a56d3d7cc28402b4820559146727f2fbf889307f1c4073a89d2ee68103935.mp3",
+      "bytes": 40320,
+      "sha256": "773650087af68a67a680988ea66dd08d5e332878739f94e3a5fab4cdb8dfcaf0"
+    },
+    {
+      "path": "work/demo/narration/0b205447197168ef4e68bb60f665d5fe9da9cba99553148e6b6529c47850a28d.mp3",
+      "bytes": 33600,
+      "sha256": "030fb5b4ba739e206cad91d2e1629626d0f78a29c939963af17a09e5c1ba133b"
+    },
+    {
+      "path": "work/demo/narration/0d6117cb2d3dd6b2826dfe6dd1564661f68abcfb6deeb49306e6ab5765389bcf.mp3",
+      "bytes": 17664,
+      "sha256": "3d62fbe744b6d2d4647545c2d452215682f3f48e9aaaaa435e79058837f08775"
+    },
+    {
+      "path": "work/demo/narration/1027fb383c4ee2a1d3e64744e85a84ee56415c02c4dafa7575a147b79263fefd.mp3",
+      "bytes": 12672,
+      "sha256": "012af241f62db6b3db8699972dc24c6fbc8da30ed82e9d5ca18004435149ad06"
+    },
+    {
+      "path": "work/demo/narration/14296e0cccbb1ea99d4e0062355abbab4e138f11399bec802420adc01472d464.mp3",
+      "bytes": 50880,
+      "sha256": "5f15dc7b8ccff39c802cf2298ddc9ccafe898af0c33963c82fb1e7b9e07fe326"
+    },
+    {
+      "path": "work/demo/narration/16e851cd1473ef28073a82d4745502ce712a7d9e4a8578e94dccf6c38ffb6f66.mp3",
+      "bytes": 47808,
+      "sha256": "05c05fa74f8db549216a22fb7e0a6e578f19023a3d339585a93beb7660cf6278"
+    },
+    {
+      "path": "work/demo/narration/1be8501955b32a3086cdd828ed3df86774a3f734307dc47ed2cc927b626a8adb.mp3",
+      "bytes": 26688,
+      "sha256": "24b19b0b8aade764e57ebb3b7204f915346945b7ecee7622e4de2a3963cd384c"
+    },
+    {
+      "path": "work/demo/narration/28aee95a472e027b043b9337d2daa8db94ba59bb5688ccc84687d28c6f139956.mp3",
+      "bytes": 12672,
+      "sha256": "d9623cd18b87f4bdff02129837d2cd99b94a0f62a74c0a3265e391f8322d1a00"
+    },
+    {
+      "path": "work/demo/narration/2a0fa1b7e3413107559b269fdbedfceb9b68f874c0cbf804b63498595f8de275.mp3",
+      "bytes": 24960,
+      "sha256": "1e9e7ce8222741e93562afc9954f10e2922daa74957ff9d2eb9295d2ff42e6d1"
+    },
+    {
+      "path": "work/demo/narration/2c7f26d686fa212458a417fa3ecd4056e14579dceaff8990c67d43338be2e826.mp3",
+      "bytes": 43968,
+      "sha256": "92819ad1e80d1ca60be5b286b04c03fbb1ad151ef51551e1eec61b5fee607368"
+    },
+    {
+      "path": "work/demo/narration/2c97f497e26f129a03fd20d72c72c68d3e8b7b6d1d9b46df9fad9d09e6bc5671.mp3",
+      "bytes": 17856,
+      "sha256": "d0f839c0cce244120fcb00f06f2a83946ad829d256724b3709028adaf134ab73"
+    },
+    {
+      "path": "work/demo/narration/2d88ef903961dabd2439773debb1a6443de080bb0c1b7e3a2c9c357712deed5f.mp3",
+      "bytes": 18432,
+      "sha256": "fb5259585548ba7ff49cfb7e8d1177e08c400cb439c55effcab001dc8e3e5076"
+    },
+    {
+      "path": "work/demo/narration/313c3db83a05cd25b70831bbb89bdd888fd8ffd7826a980121304662fdc375d0.mp3",
+      "bytes": 27840,
+      "sha256": "7d717e1800ab2a8788a96759c6356c0e370aa4236c45bce41e123a3b777a129c"
+    },
+    {
+      "path": "work/demo/narration/382459c7ffe25424b124e73e7023438c2a50676288d403f1b7830a5fb382d176.mp3",
+      "bytes": 31488,
+      "sha256": "96d4608194ed164f894c101322d46104c4809b2c4067d19931172221311269b8"
+    },
+    {
+      "path": "work/demo/narration/387b31a6984595a44f1820a55e1c85572a8215e92cc1133a212f79976e9b55f4.mp3",
+      "bytes": 27456,
+      "sha256": "34ca8146e1a2618bd9fe421f3cc52ab5699e74aa0e51f0d879e5bef19e6942f6"
+    },
+    {
+      "path": "work/demo/narration/519c6d93c14c2806279a463eac61614a41dc82e56db7192ad958b6d796c7f562.mp3",
+      "bytes": 16320,
+      "sha256": "ffcd1392f7a9e4fe42e93f47aa71c30d538a5e99a297621eee8be579d844cb4b"
+    },
+    {
+      "path": "work/demo/narration/5ad4965e8aabe0eef93c5c9eec6c1b21df13dc0512fa7362a89acad8edf928d7.mp3",
+      "bytes": 30144,
+      "sha256": "7225459cf5c7c88757e3c476f229520e723cbaa16b4dea84d7354b4f8055df02"
+    },
+    {
+      "path": "work/demo/narration/5adaa591cd0bf12f7e0194bf7de54bb0d3bb72ad39e1e67cd231bd4b8122748a.mp3",
+      "bytes": 49536,
+      "sha256": "b1af1b2f6518984e3e867bb378cbc1d18cf6fb01334a446b7df0ce80f298c127"
+    },
+    {
+      "path": "work/demo/narration/5e91dff0c90273dd8224acf482707133cb04bb559391187871b5c2ec59e44934.mp3",
+      "bytes": 36096,
+      "sha256": "79dce2391c90760a9ad1e8c9ac9c8d2d686431ca9b6ec4f4e0663e43270d0474"
+    },
+    {
+      "path": "work/demo/narration/5fcd6ff1f0fbcd7c21f9377e41a02be2243f5a7d2e6ee3f89be9ab37eb5c5202.mp3",
+      "bytes": 16896,
+      "sha256": "477e55c0285b641261fb43d462ac81d02f3b68856d9e2d1f70876ea06a42384e"
+    },
+    {
+      "path": "work/demo/narration/6838fe0fb9990fb8b46ea6ce0225de7b52300f9e9406df0e03cfbe981aa39ba1.mp3",
+      "bytes": 30336,
+      "sha256": "cba618a24ce8665a1a2a1fd39da559fda102877a6f0a80ab3128bd17fe1be800"
+    },
+    {
+      "path": "work/demo/narration/6a2fe7629b942fbf41acbeccbb0466df9ca176206756eb4363e76e71bd88ce8b.mp3",
+      "bytes": 35904,
+      "sha256": "4313a0d07fa55c8da91f1b473a78cf1372e0b27d9aa5a5bcda46ba7f557d2ac2"
+    },
+    {
+      "path": "work/demo/narration/6cf6e4bf62e3aa8818eb79fdee6724ef6afaad43e6c24a5733dc3bc3daad2405.mp3",
+      "bytes": 26880,
+      "sha256": "4910dd356e42dd1b92113dc0ebb9ec5bc04d5cf8bf2ca844a53ceaa60658ec14"
+    },
+    {
+      "path": "work/demo/narration/7266d2b259c79ec63d1d2ac1f5240ebfb7b399a143a903ecd828e0a923494874.mp3",
+      "bytes": 24192,
+      "sha256": "54799d63e9cb2816f28ad31d726a335c6bda7fe507002ef7f77341fe87f5103f"
+    },
+    {
+      "path": "work/demo/narration/7454ca3dc45074992fc912c1a3892361656fb1248a9445e146eb70395d4813fd.mp3",
+      "bytes": 24768,
+      "sha256": "46e041af88244b43e4985673f3f88713e0bfa17254bbd33b83557a0c28cb3419"
+    },
+    {
+      "path": "work/demo/narration/827e3cc74efc6791a6449569be9fa18d9a471f80f2ddc026ca9509a86b914070.mp3",
+      "bytes": 18432,
+      "sha256": "3fe6b49d646b6bae0312b37729dfc14f467588d67464e7fddab2efaf7dd4fae9"
+    },
+    {
+      "path": "work/demo/narration/83d0db94eabf2d96ddfee7dcc24970964a563020490071519a06b78c47e409d3.mp3",
+      "bytes": 10560,
+      "sha256": "9a084012ab8a6a2cc73265b7715668eb02a12e1930829f13924cdf8ebbd87d03"
+    },
+    {
+      "path": "work/demo/narration/842345d9dbbde268e9ceff95e48790685c9d981c11aae0839b1f4509bbc324d7.mp3",
+      "bytes": 14976,
+      "sha256": "f79dee035a3036af2b304d27240c6a5bdff14f64caa39909aa4f4cf8e5e7f9e6"
+    },
+    {
+      "path": "work/demo/narration/84c2ee14cf2820251ba3e67b0ce930d2b0e438eb78c5629025375ab0e77475c8.mp3",
+      "bytes": 14400,
+      "sha256": "30b9b81d5b5af91971610894c1a35398fdff3fde97367384e64a1fc09ef470d5"
+    },
+    {
+      "path": "work/demo/narration/898dca2a82f120fbee1b74924dae4a8423e8e490fbda9498393180fae3b6c81b.mp3",
+      "bytes": 18624,
+      "sha256": "99a3ce7e8f0f518963663dabd13fdc9c358b88da254fcd9182ed232e794c8b4a"
+    },
+    {
+      "path": "work/demo/narration/8b128dd2aad3340ab8cfe65de69a2dd6a9661a5964d0d0d4fd88530e27233202.mp3",
+      "bytes": 15936,
+      "sha256": "8410c811b7798b5133be691b3499732ea6f33561efbeec3850fd9da868943496"
+    },
+    {
+      "path": "work/demo/narration/8c8e1ab2948a78fa774a7fc9cb5697ee8b4ed6e70dc36341639639766fbbc55b.mp3",
+      "bytes": 30720,
+      "sha256": "e3291ac465c7b72a8bd9ed6cfc0fe755ec4082d1fb59b642623950887e2400a1"
+    },
+    {
+      "path": "work/demo/narration/8f3c9b1ee4c4d9c0714fbb255e0f6ed5b8c7114d0ddf60fe859673a2ec73e739.mp3",
+      "bytes": 38016,
+      "sha256": "8127c5da75de1036a62363759778efb785840b8972054bd4a544b6b8863f808f"
+    },
+    {
+      "path": "work/demo/narration/988e2949610e4b1fdbfb68514275adcb8f0756f90ff0bded1989f851f0853187.mp3",
+      "bytes": 34368,
+      "sha256": "2d528093d3612c4dbc5e1d8db31dcafa56754c77aa6da6e3fab6a883d4b8a9f1"
+    },
+    {
+      "path": "work/demo/narration/9892582e6071b9ccbf458610111d5963ebf017d82bb44bfa573af73e16bcecf2.mp3",
+      "bytes": 20928,
+      "sha256": "d280e76e69486b5ad5f953b657b52f864c40ed658d013fec49edf99ef254456d"
+    },
+    {
+      "path": "work/demo/narration/997987e51a9f5e2233477324854896378a08d644c6bf92d5c2ece293969929e0.mp3",
+      "bytes": 49344,
+      "sha256": "247af9dfb7da42108cae5e38682c4351cae5c70abf0ca70be7f17c430039171f"
+    },
+    {
+      "path": "work/demo/narration/a5a5999a5f39f269a14f77720b07f201f47aebf01f01abdc17969a202c5768a3.mp3",
+      "bytes": 20544,
+      "sha256": "a81570637ef0968c04febb7f42b21562ef0b66fa39a9e95359a8983fa36101fd"
+    },
+    {
+      "path": "work/demo/narration/ac8b284dc5668206177a9b11dfa3cb3c4c1a630387bcc51d2a44aea8b5157901.mp3",
+      "bytes": 42816,
+      "sha256": "a0a33111fcf714c049e933b250fd4a10e8c4be49fbba104f8591c971b28d1e04"
+    },
+    {
+      "path": "work/demo/narration/b63ed92f539f63971b05c9694958ddfcb023b45d4cca9ff250ac9a37e402488d.mp3",
+      "bytes": 28800,
+      "sha256": "5b1ec7783411ff476992f6078dd6e8269246d0232126a35c471d6daaf43e8715"
+    },
+    {
+      "path": "work/demo/narration/b6a0f26ca58edf6187aab4d06de51a2da5c7e2ff33c42badf4e86de4add49a7d.mp3",
+      "bytes": 32256,
+      "sha256": "0a2a6f68339bdbeb23bb2ef33b3148f031d80f4c8be885a5856af3880ff0ee97"
+    },
+    {
+      "path": "work/demo/narration/be5c0a365071b5923842ae96dc250a6fdc1ee69fb96b249dfd7d98ea397e9d66.mp3",
+      "bytes": 32256,
+      "sha256": "ce1ffc28bb53b468b39dc1b91df9ed77649f9d8b18a017e65c228a6f40215c52"
+    },
+    {
+      "path": "work/demo/narration/c6dddcfdf9a5e9594a750ee96b9eade88302662e7d9b19b9a364822957c5e00e.mp3",
+      "bytes": 33600,
+      "sha256": "a9ae1b7f4827cb0b060e418c208c870705f27c579c48cd3d66ea7fc5ac5c1e5d"
+    },
+    {
+      "path": "work/demo/narration/c8c4d4ee008b89e38289ba0aa735bed31c42149166e629a5a7ead69b5e9bc236.mp3",
+      "bytes": 35520,
+      "sha256": "f94adef48482b221a81cf6ee85201b39be152a09222deb66e22e4b364d888165"
+    },
+    {
+      "path": "work/demo/narration/c90730a00fcf283197cf43790c9e34c3789686ad996ffb450efa9651adc0f160.mp3",
+      "bytes": 30336,
+      "sha256": "a162cf014ea2c13cda698bc45815b994b57cc619111630e2dd6262a33db015ca"
+    },
+    {
+      "path": "work/demo/narration/cd02de524e9afee482e2e941cb03837edbafbf142ab37c771fb3b7b772349f57.mp3",
+      "bytes": 34752,
+      "sha256": "b2fff0ca828f874dbfe71af8032802d57cd0c53a8f511a8def44d2f22bad3d17"
+    },
+    {
+      "path": "work/demo/narration/cf04f56f1bd939fca1c121c8723102f740730d8e6b1c56139332c2c2d23a9a67.mp3",
+      "bytes": 36288,
+      "sha256": "79cd747a4f9647558f8f6d99484671fbf74ade9ecdf42b8e2a8a15171f922653"
+    },
+    {
+      "path": "work/demo/narration/d158029391df24a466b3cc9a02c41c2047b06566d1bad5668baad9b1c975b7d7.mp3",
+      "bytes": 18432,
+      "sha256": "04eb03a2b67e71ddeffcf3e0f189b8edbbec558c2d7e5a28b4c7f1c612bd7531"
+    },
+    {
+      "path": "work/demo/narration/d2206925d0ef1ad832dbed789c74df3661be4f5b6b07f1b75150c0b73d43f8fe.mp3",
+      "bytes": 44928,
+      "sha256": "c73f041ce1b06d1858b7e5a80670e7998b54ca1509ee40b36833539edb57b17f"
+    },
+    {
+      "path": "work/demo/narration/d343ab51065587365f0064f81950a6249616b9a2df77e6529a88de92ba677741.mp3",
+      "bytes": 32256,
+      "sha256": "e0c14b1026e6b50c62b5881533c431b1f553d45851d60e6de04d275e0ec014a5"
+    },
+    {
+      "path": "work/demo/narration/d60d0351345e36cb67eab678a9ecce93972252b31c815bf7f08d4dd75d934da0.mp3",
+      "bytes": 26304,
+      "sha256": "f8eb19678538cbd743317126853dc1a42e9f8d46b28a5ce724592d81daee9378"
+    },
+    {
+      "path": "work/demo/narration/d7676cc5a7c986fce4332adbd9f4d64a1a5521eee765eefa3cdf708f9307d44d.mp3",
+      "bytes": 41088,
+      "sha256": "5a35b834f34e5d55f7f9b8d5cd4ecfae5eb1da4c690309edf9b3c971d33c9dbc"
+    },
+    {
+      "path": "work/demo/narration/d8ac8f30ba2e9b91e56a75d17e9a8cf6d9049f96c8c4088c53adc147e12ac0bd.mp3",
+      "bytes": 22080,
+      "sha256": "4ec37e05a34e7cfee43d5636978d994197713fe67ae150d223a44959d60d57ef"
+    },
+    {
+      "path": "work/demo/narration/db9906d26f2e6e2429175f2fcd8c5979297f4ab32edbbb6e5ba6eeed8ee2373d.mp3",
+      "bytes": 46848,
+      "sha256": "e8b767f4ee515708d935473afd0c51425939871739c1644cf5897cd75a2cac63"
+    },
+    {
+      "path": "work/demo/narration/dd541b0f6d8946e25c11f300640f2056fc9aaf404259e374c511f2b5dee55bb8.mp3",
+      "bytes": 31104,
+      "sha256": "acb9d23d8e1bad78b4429111efa69eabe26d8e5adef6d071ead19aabbeb6dc8c"
+    },
+    {
+      "path": "work/demo/narration/deefd3185f03877e44a7c74117898f00caedd7ce00162d746f5e3c6be0755204.mp3",
+      "bytes": 14208,
+      "sha256": "3fa7a8ac50e4b25e1a44ef73dc574d579fddef316dc049435a5e6d8b6694b7f0"
+    },
+    {
+      "path": "work/demo/narration/e20cfedb11c37ef2d8ff507cab29c394c3943825f409730ecd81f2ac8a47a8a5.mp3",
+      "bytes": 31872,
+      "sha256": "5562c4c8746dbcfe7024eab8a1aaf16f51dff38204d930c18228ec86fd0204cb"
+    },
+    {
+      "path": "work/demo/narration/e58b16c762e8e8200b01dc4d6d25ffdbb8bdbf7cd251734b04d3d695e81b8bc6.mp3",
+      "bytes": 22848,
+      "sha256": "5a7e3caaff7b3729afcb58f120c0d50a177a7fe8269c7d46554189450751aac0"
+    },
+    {
+      "path": "work/demo/narration/e67ad847443c3b794305340d4aebbe4c4a31e0a25ab2a0814c791e438e2f1894.mp3",
+      "bytes": 16320,
+      "sha256": "7c2dab5c0c0129958d88f362ca8100584fd22abe19186b049f3e8b702bc7d20e"
+    },
+    {
+      "path": "work/demo/narration/e894487065c6df766f242272caff2d96e9ca0545cda54726a0a7c1f31e61b6eb.mp3",
+      "bytes": 28032,
+      "sha256": "62e04f069e74b4d6831335a3db88be595ae721d5eff31ef3da6d1afb342af62d"
+    },
+    {
+      "path": "work/demo/narration/eb1684e8368bd2e86f7689c96150e76fb27ba5f0cd47b64a3522e1580b1d2ebe.mp3",
+      "bytes": 17472,
+      "sha256": "a05bb7cbadbe206931dbe0834d3d88a0ad31cb077779334958fa2179f29a3364"
+    },
+    {
+      "path": "work/demo/narration/edd998128a9e34f6ca1a7a0359b1d8a36d4d108129930f866d49130ac41252cd.mp3",
+      "bytes": 34560,
+      "sha256": "67680538c9aee668cd0ee1fdd2983de908feafd9bee87e85822bb23b1007bfa8"
+    },
+    {
+      "path": "work/demo/narration/f30365bc71f07109f7b340a5ff749fe2283d346d9bb47ba66977c17a761fb607.mp3",
+      "bytes": 28992,
+      "sha256": "0e8bd3f1333b5ebc43171d2717f4e0c8f3ab4299a81b75a100e742c98bd74e1e"
+    },
+    {
+      "path": "work/demo/narration/f70a6663aacbd8afe8e1558dc0e7f45b9f76a31b59c706f10a52ceca71bc4baf.mp3",
+      "bytes": 26688,
+      "sha256": "f831995bb534dcc0a318caa42dd9bce83571ec228b728db8431f21c5360abccd"
+    },
+    {
+      "path": "work/demo/narration/fa4a3bcdc2aceb089ffeb986882cb4e6b9f3727dbbe5cf55628ee2f047a337e9.mp3",
+      "bytes": 26304,
+      "sha256": "76216c863efc53de139b258c8a97ad84f009bcf706343461eb70bffceb89746f"
+    }
+  ]
+}

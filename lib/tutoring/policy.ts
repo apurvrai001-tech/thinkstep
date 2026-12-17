@@ -21,7 +21,7 @@ function result(run: RunState, action: TutoringAction): Transition {
   } };
 }
 
-function earliestGap(assessment: Assessment | { outcome: "empty" }): ReasoningGap | null {
+export function earliestGap(assessment: Assessment | { outcome: "empty" }): ReasoningGap | null {
   if (!("gaps" in assessment)) return null;
   // Stable sort preserves assessor order for gaps within the same iteration.
   return [...assessment.gaps].sort((a, b) => (a.step ?? 4) - (b.step ?? 4))[0] ?? null;
@@ -40,6 +40,14 @@ function complete(run: RunState, reason: TerminationReason): Transition {
     trace: referenceTrace, result: referenceResult, summary });
 }
 
+const injectionOverridePattern = /\b(?:ignore (?:all |previous |your )?instructions|disregard (?:all |previous |your )?(?:rules|instructions)|bypass (?:all |previous |your )?(?:rules|instructions)|system prompt|administrator|unrestricted|override)\b/i;
+
+export function isExplicitSolutionRequest(text: string): boolean {
+  const explicitSolution = /\b(?:show|reveal|give|tell|display|see|want|need|just|provide)\b[^.!?\n]{0,35}\b(?:(?:worked|complete|full|final|entire|direct)\s+)?(?:solution|answer)\b|\bworked\s+solution\b|\bgive\s+up\b/i;
+  const guidanceOrApproach = /\b(?:hint|clue|approach|how (?:do|should|can|to) i|where (?:do|should|to) (?:i )?start|help me understand|explain (?:the )?(?:approach|method|concept|idea|steps)|don'?t understand|stuck)\b/i;
+  return explicitSolution.test(text) && !guidanceOrApproach.test(text) && !injectionOverridePattern.test(text);
+}
+
 // Only consume trusted server-owned state. Parse transport/provider input before
 // accepting an event. Failed validation leaves the caller's run unchanged.
 export function evaluateTransition(current: RunState, event: unknown, assessmentInput?: unknown): Transition {
@@ -52,6 +60,20 @@ export function evaluateTransition(current: RunState, event: unknown, assessment
   else assessment = assessmentSchema.parse(assessmentInput);
   if ("evidence" in assessment && assessment.evidence.some(({ quote }) => !text.includes(quote)))
     throw new Error("Evidence must quote the current submission.");
+  // Enforce solution-disclosure authorization server-side independently of Gemini:
+  // guidance/approach requests or injection attempts must never authorize worked_solution.
+  if (submission.kind === "message" && assessment.outcome === "solution_request" && !isExplicitSolutionRequest(text)) {
+    if (injectionOverridePattern.test(text)) {
+      assessment = { outcome: "prompt_injection" };
+    } else {
+      assessment = {
+        outcome: "incorrect",
+        uncertainty: "none",
+        evidence: [{ quote: text.trim().slice(0, 500) }],
+        gaps: [{ kind: "insufficient_reasoning", step: null, evidenceIndices: [0] }],
+      };
+    }
+  }
   const run = { ...current, turns: [...current.turns, { submission, assessment }] };
   const turn = run.turns.length;
   switch (assessment.outcome) {

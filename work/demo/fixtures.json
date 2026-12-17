@@ -1,0 +1,6 @@
+{
+  "boundaryAttempt": "I would move the high boundary below the midpoint.",
+  "midpointAttempt": "I moved low to 5 but think the new midpoint is 7.",
+  "boundaryHint": "Because 31 is greater than 23, which boundary should move next?",
+  "midpointHint": "What midpoint do you get from the updated range?"
+}

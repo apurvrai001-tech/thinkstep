@@ -1,70 +1,76 @@
 # ThinkStep
-**Teach, Don't Tell.**
 
-## Project overview
-A Binary Search learning companion for PromptWars × PW IOI featuring the **Nomi** workspace. ThinkStep pairs a server-authoritative deterministic tutoring state machine with Google Gemini semantic assessment and misconception-targeted guidance.
+**Teach, don't tell.** ThinkStep helps beginners explain Binary Search. Nomi asks for your reasoning, gives one hint at a time, and sketches the next idea on a shared whiteboard. The run ends with an understanding summary and one practice recommendation.
 
-- **Public production URL:** https://thinkstep-nine.vercel.app
-- **Public GitHub repository:** https://github.com/apurvrai001-tech/thinkstep
+Try the hosted Mock Demo at [thinkstep-nine.vercel.app](https://thinkstep-nine.vercel.app).
 
-## Problem statement
-A learner may find the target yet struggle to explain which comparison justified discarding half the array.
+## Run the Mock Demo locally
 
-## Proposed solution
-Assess the learner's trace semantically against the authoritative Concept Card, identify the earliest reasoning gap, guide with progressive Socratic hints and non-spoiling whiteboard cues, and release the worked trace and evidence-based understanding summary only when authorized by the deterministic policy.
+Install dependencies with `npm ci` on Node.js 24. Then launch the demo with one command.
 
-## Challenge alignment
-The official Concept Card supplies the exercise (`[3, 8, 12, 17, 23, 31, 38, 42, 56]`, target `31`), reference trace, and boundaries of the teaching material. See [PROJECT.md](PROJECT.md).
+```sh
+npm run demo
+```
 
-## Core features and implementation status
-| Available in source & production | Future scope |
-|---|---|
-| Nomi interactive workspace (onboarding, dual-canvas whiteboard, voice/text input, accessible mobile conversation drawer), deterministic tutoring policy, Gemini assessment and guidance, evidence-grounded rule-based fallback summaries, default/personal key modes, encrypted run tokens with anonymous `runId`/`turnVersion`, tutoring API, and 139 automated tests | Multilingual tutoring and distributed token revocation store |
+Open [the Mock Demo](http://127.0.0.1:3199). It runs on localhost using scripted assessment and in-memory sessions. Setup requires no API key, database, Redis account, or microphone. Press **Ctrl+C** to stop it.
 
-## Tutoring interaction flow
-The domain accepts up to three submissions per run. A correct trace ends the run immediately (`Demonstrated Understanding` with 0 hints, `Developing` after 1+ hints). Clarifying on the first turn leaves one hint available. An explicit `Show Solution` request, semantic `solution_request`, or unsuccessful third attempt reveals the authorized worked trace (`Getting Started`). `Start New Run` resets all state via `/api/tutor/start`.
+![Nomi’s Mock Demo showing the tutor, shared Binary Search whiteboard, and two hints](docs/images/demo-desktop.jpg)
 
-## AI architecture and prompt design
-- **Assessment (`thinkstep-assessment-v1`):** Server-side Gemini structured JSON assessment grounded in the Concept Card, verifying verbatim substring `evidence` quotes.
-- **Guidance (`thinkstep-guidance-v2`):** Receives only `conceptCard.principles`, `visibleExercise`, `trustedTask`, and untrusted learner evidence (never `referenceTrace` or `referenceResult`). Uses `unsafeText()` defense-in-depth, whitespace-normalized quote verification, and single-action `nextStep` validation while preserving natural explanations and Level 1 guiding questions.
-- **Deterministic policy & fallback (`lib/tutoring/`):** Owns submission/hint/clarification counters, understanding labels, worked-solution authorization, and evidence-grounded rule-based fallback summaries (`makeSummary`).
+[See the mobile solution and summary](docs/images/demo-mobile.jpg).
 
-## Technology stack
-Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS v4, `@google/genai`, Zod v4, Vitest with V8 coverage, Playwright, and ESLint.
+## Try a lesson
 
-## Repository structure
-- `app/`: Root layout, global styles, page, and API routes (`/api/tutor/start`, `/api/tutor/submit`, `/api/gemini/validate`).
-- `components/`: Nomi UI (`TutorWorkspace`, `Onboarding`, `LessonWorkspace`, `Whiteboard`, `BrandMark`).
-- `lib/tutoring/`: Client-safe `exercise.ts`, `schemas.ts`, `types.ts`; `server-only` `concept-card.ts`, `policy.ts`, `summary.ts`.
-- `lib/ai/`: `server-only` Gemini adapter, prompts, assessment, and guidance validation.
-- `lib/server/`: `server-only` AES-256-GCM run tokens, HTTP origin/Fetch-Site/size guards, credential resolution, and service orchestration.
-- `lib/board/`: Whiteboard vector stroke engine (`hershey` 2.1.7) and non-spoiling board-action authorization.
+1. Select **Meet Nomi**, **Check audio**, and **Start Lesson**. Find **31** in `[3, 8, 12, 17, 23, 31, 38, 42, 56]`. On a phone, select **Open conversation** to access the composer.
+2. Type “I would move the high boundary below the midpoint.” Nomi asks which boundary should move and adds a board cue.
+3. Type “I moved low to 5 but think the new midpoint is 7.” Nomi gives a second hint. You can mark up the board while you work.
+4. Submit a third attempt or choose **Show solution**. Review the worked trace, summary, and suggested next exercise. **Start New Run** clears the conversation and whiteboard.
 
-## Getting started
-With Node 24.x and npm, run `npm ci`, then `npm run dev` (or `npm run build && npm run start`).
+### Check audible playback
 
-## Environment configuration
-Configure `GEMINI_API_KEY`, `GEMINI_MODEL`, and a 32-byte hex `RUN_STATE_SECRET` in ignored `.env.local` (and Vercel production environment variables). Default server mode requires no learner API key; optional personal Gemini keys are kept in React memory only and sent over HTTPS/localhost via `x-gemini-api-key` without falling back to the server credential.
+Select **Meet Nomi** to hear the greeting. In **Check audio**, keep **Nomi · bundled neural voice** selected and use **Hear Nomi** to preview it. The picker also offers installed English voices. Tutor voice starts enabled. Submit “I’m lost” to hear a reply, then open **Settings → Start New Run** while it plays. Listen for clear words and immediate silence on reset. The typing path works with Tutor voice turned off. The default demo narration uses bundled audio generated locally from the fixed script. Lesson audio follows the authorized reply for the current turn. Learner text stays out of the recordings.
 
-## Testing and verification
-Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, and `npm run build`.
-- **Automated tests:** 10 test files, 139/139 tests passing; `npm audit --audit-level=high` reported 0 vulnerabilities; `gitleaks` found 0 leaks.
-- **Verification record:** See [STATE.md](STATE.md) for local and production verification evidence.
+## What it demonstrates
 
-## Security and privacy
-- Server-side `GEMINI_API_KEY` and `RUN_STATE_SECRET`; personal keys live in memory only and never enter `localStorage`, `sessionStorage`, cookies, URLs, prompts, or run tokens.
-- Run tokens use `aes-256-gcm` with AAD (`thinkstep-run-v1`), random 12-byte IV, anonymous `runId`, `turnVersion` check, 30-minute TTL, and full replay through `evaluateTransition()`.
-- `readJson()` enforces same-origin (`Origin` + `Sec-Fetch-Site`), `application/json`, and a 73,728-byte body cap.
+- **A bounded tutoring loop.** Three submissions, up to two hints, and a fresh learner response between hints. A correct trace ends the run early.
+- **A shared whiteboard.** Nomi's hints and worked trace use validated drawing actions. Learner ink supports undo, redo, and erasing.
+- **Evidence-based feedback.** The learner sees an understanding label and one next step. The deterministic policy decides when to reveal the worked solution.
+- **Optional voice in the standard workspace.** Nomi prefers installed local English voices. Browser dictation fills an editable draft for explicit submission, and typing remains available. Mock Demo uses typed input and plays bundled neural narration by default.
 
-## Accessibility
-- English document language, main landmark, keyboard-accessible settings dialog (`Escape` + Tab focus trap), `aria-live` status updates, `prefers-reduced-motion` support, and conditional `inert` + focus restoration on the mobile conversation drawer.
+## Architecture
 
-## Deployment
-Publicly hosted on Vercel at https://thinkstep-nine.vercel.app (free Hobby tier, auto-deployed from `main`).
+The demo recordings use the Heart voice from Kokoro v1.0. The model runs only when preparing the audio assets. The release includes 68 MP3 clips totaling about 2 MB. See [audio attribution and licensing](docs/ATTRIBUTION.md). [Kokoro model card](https://huggingface.co/hexgrad/Kokoro-82M)
 
-## Known limitations
-- **Stateless token replay:** Without a free distributed KV store configured, previously issued valid tokens remain replayable within the 30-minute TTL.
-- **No distributed per-IP rate limiting:** Public endpoints rely on platform/provider quota limits.
-- **Missing binary portrait:** `public/nomi-tutor.png` was absent from the source archive (Git LFS pointer); a graceful `BrandMark` sun-panel fallback is rendered.
-- **Heuristic AI safeguards:** `unsafeText()` is defense-in-depth, not complete prompt-injection immunity.
-- **Specification assumption:** Third-turn invalid inputs redirect and then release the worked solution (`final_invalid`) pending organizer confirmation.
+See [the architecture notes](ARCHITECTURE.md) and [security notes](SECURITY.md).
+
+```mermaid
+flowchart LR
+    UI["Nomi workspace"] --> API["Tutor API v2"]
+    API --> Assessment["Server-side assessment"]
+    Assessment --> Policy["Deterministic tutoring policy"]
+    Policy --> Projection["Validated response"]
+    Projection --> Chat["Chat and summary"]
+    Projection --> Board["Whiteboard"]
+    Projection --> Voice["Optional browser playback"]
+```
+
+The Concept Card defines the exercise and expected trace. The policy owns turns, hint budgets, completion, and solution disclosure. The workspace validates each response before rendering it. The standalone Mock Demo supplies rule-based assessments to the same policy. The standard server source includes a Gemini adapter, PostgreSQL session storage, and Redis admission checks for the staged v2 design.
+
+| Directory | Responsibility |
+| --- | --- |
+| `app/`, `components/` | Next.js routes, onboarding, lesson, and responsive workspace |
+| `lib/tutoring/`, `lib/board/`, `lib/voice/` | Policy, response validation, whiteboard actions, and browser voice |
+| `lib/ai/`, `lib/server/` | Provider boundary, v2 orchestration, admission, and repository |
+| `work/demo/` | Isolated localhost demo, fixtures, and browser acceptance |
+| `public/` | Nomi portrait and favicon |
+
+**Stack:** Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4, Zod, Canvas, Web Speech API, Vitest, and Playwright. The staged server uses the Gemini SDK, PostgreSQL, and Redis.
+
+## Verification and limitations
+
+Release verification covers lint, strict TypeScript, the production build, automated tutoring and narration tests, and disclosure regressions. The updated Mock Demo passed at 1,440, 1,024, and 390 px with zero external requests. See [Testing](TESTING.md) for the scope and results.
+
+- The Mock Demo uses one Binary Search exercise and scripted assessment. It recognizes labeled traces, pipe-delimited tables, ranges such as `0..8`, and common exercise questions. Open-ended language can fall outside its rules.
+- The owner accepted the bundled narration after listening and confirmed immediate silence on reset. Installed voice quality varies. Physical microphone transcription remains unverified.
+- The portfolio build keeps live generation disabled. The staged provider path has an unresolved credential exposure and project-wide quota gate. Production readiness and live quality were outside the portfolio acceptance.
+
+ThinkStep began at PromptWars × PW IOI. The frozen [competition repository](https://github.com/apurvrai001-tech/thinkstep) preserves the original entry in Git history. The existing Vercel site hosts the portfolio Mock Demo.

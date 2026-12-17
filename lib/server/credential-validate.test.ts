@@ -8,7 +8,7 @@ import { providerHeaders } from "../provider-headers";
 import { requestCredential } from "./request-credential";
 import { POST as validateRoute } from "../../app/api/gemini/validate/route";
 import { POST as submitRoute } from "../../app/api/tutor/submit/route";
-import { startRun } from "./tutor-service";
+import { randomUUID } from "node:crypto";
 
 const generate = vi.mocked(generateJson);
 
@@ -123,20 +123,30 @@ describe("POST /api/gemini/validate", () => {
     expect(await response.json()).toEqual({ ok: false, mode: "default", reasonCode: "quota" });
   });
 
-  it("passes personal key to /api/tutor/submit without falling back on invalid_key", async () => {
-    generate.mockRejectedValueOnce(new ProviderError("invalid_key"));
-    const start = startRun();
+  it("rejects a personal credential on the v2 submit route before any Gemini call", async () => {
     const response = await submitRoute(
       makeRequest(
-        "http://localhost:3000/api/tutor/submit",
-        { token: start.token, submission: { kind: "message", text: "mid 4 is 23" } },
-        providerHeaders("personal", "AIzaBadPersonalKey123456"),
+        "https://thinkstep.example/api/tutor/submit",
+        { apiVersion: 2, sessionId: randomUUID(), idempotencyKey: randomUUID(), expectedVersion: 0,
+          submission: { kind: "message", text: "mid 4 is 23" } },
+        { ...providerHeaders("personal", "AIzaBadPersonalKey123456"), authorization: "Bearer synthetic" },
       ),
     );
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(400);
     const body = await response.json();
-    expect(body.error).toMatchObject({ code: "invalid_key", attemptConsumed: false });
-    expect(generate).toHaveBeenCalledTimes(1);
-    expect(generate.mock.calls[0][1]).toBe("AIzaBadPersonalKey123456");
+    expect(body.error).toMatchObject({ code: "credential_selection", attemptConsumed: false });
+    expect(JSON.stringify(body)).not.toContain("AIzaBadPersonalKey123456");
+    expect(generate).not.toHaveBeenCalled();
   });
+});
+
+it("fresh staging blocks the legacy generation-based credential probe even with a confirmation flag", async () => {
+  vi.stubEnv("THINKSTEP_FRESH_STAGING", "1");
+  vi.stubEnv("THINKSTEP_FRESH_QUOTA_CONFIRMED", "1");
+  generate.mockResolvedValue({ ok: true });
+  const response = await validateRoute(
+    makeRequest("http://localhost:3000/api/gemini/validate", {}, providerHeaders("default")),
+  );
+  expect(response.status).toBe(503);
+  expect(generate).not.toHaveBeenCalled();
 });

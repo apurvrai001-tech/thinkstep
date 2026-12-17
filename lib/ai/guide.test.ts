@@ -89,6 +89,29 @@ describe("guidance validation and diagnostics", () => {
     expect(res.fallback).toBe(false);
   });
 
+  it.each([
+    ["What did you change?", false],
+    ["Should the low boundary move to the right?", true],
+    ["Did you get the final index of 5?", true],
+  ] as const)("keeps clarification neutral for %s", async (guidance, fallback) => {
+    const transition = evaluateTransition(createRun(),
+      { kind: "message", text: "I changed it after the comparison." },
+      { outcome: "ambiguous", clarificationNeeded: true,
+        uncertaintyReason: "The selected boundary is unclear.", evidence: [], gaps: [] });
+    generate.mockResolvedValueOnce({ guidance, evidenceQuotes: [], summary: null });
+    const reply = await guide(transition);
+    expect(reply.fallback).toBe(fallback);
+    expect(reply.response).toMatchObject({
+      action: { kind: "clarify" }, hintsUsed: 0, clarificationUsed: true, workedSolutionAuthorized: false,
+    });
+    if (fallback) {
+      expect(reply.guidance).not.toContain(guidance);
+      expect(reply.guidance).toContain("Could you clarify");
+    } else {
+      expect(reply.guidance).toBe(guidance);
+    }
+  });
+
   it("diagnoses fallback reasons for unsupported evidence, multi-step nextStep, hint format, and solution leaks", async () => {
     const text = "At mid 4 I see 23 so I set high to 3.";
     const t = evaluateTransition(

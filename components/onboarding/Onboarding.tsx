@@ -1,16 +1,12 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import NomiPortrait from '@/components/brand/NomiPortrait'
 import BrandMark from '@/components/brand/BrandMark'
-import { removeGeminiKey } from '@/lib/key-storage'
-import { providerHeaders, type CredentialMode } from '@/lib/provider-headers'
+import { VoicePicker, type VoiceChoice } from '@/lib/voice/VoicePicker'
+import { useNomiVoice } from '@/lib/voice/use-nomi-voice'
 
-type OnboardingProps = {
-  startAtKey: boolean
-  onComplete: (mode: CredentialMode, key: string, connected: boolean) => void
-}
-
-type KeyState = 'idle' | 'testing' | 'valid' | 'error' | 'unavailable'
+type OnboardingProps = { voiceChoice: VoiceChoice; demo?: boolean; onComplete: () => void }
 
 const ArrowIcon = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
@@ -36,139 +32,20 @@ const MicIcon = () => (
   </svg>
 )
 
-export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) {
-  const [step, setStep] = useState(startAtKey ? 2 : 0)
-  const [credentialMode, setCredentialMode] = useState<CredentialMode>('default')
-  const [apiKey, setApiKey] = useState('')
-  const [showKey, setShowKey] = useState(false)
-  const [verifiedConnection, setVerifiedConnection] = useState(false)
-  const [keyState, setKeyState] = useState<KeyState>('idle')
-  const [keyMessage, setKeyMessage] = useState('')
-  const [micState, setMicState] = useState<'idle' | 'listening' | 'ready' | 'unavailable'>('idle')
+export default function Onboarding({ onComplete, demo = false, voiceChoice }: OnboardingProps) {
+  const [step, setStep] = useState(0)
   const [heardText, setHeardText] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  const validateCredential = async () => {
-    const cleaned = apiKey.trim()
-    if (credentialMode === 'personal' && cleaned.length < 20) {
-      setKeyState('error')
-      setKeyMessage('Enter the complete Gemini API key, then try again.')
-      setVerifiedConnection(false)
-      inputRef.current?.focus()
-      return
-    }
-
-    setKeyState('testing')
-    setKeyMessage(
-      credentialMode === 'personal' ? 'Checking your key…' : 'Checking default Gemini connection…',
-    )
-    removeGeminiKey()
-
-    try {
-      const response = await fetch('/api/gemini/validate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...providerHeaders(credentialMode, cleaned),
-        },
-        body: '{}',
-      })
-      const result = (await response.json()) as {
-        ok?: boolean
-        reasonCode?: string | null
-        error?: { message?: string }
-      }
-      if (result.ok) {
-        setVerifiedConnection(true)
-        setKeyState('valid')
-        setKeyMessage(
-          credentialMode === 'personal'
-            ? 'Connected. Your key is kept in memory for this session.'
-            : 'Connected to the default Gemini provider.',
-        )
-        window.setTimeout(() => setStep(3), 400)
-        return
-      }
-
-      setVerifiedConnection(false)
-      const reason = result.reasonCode
-      if (reason === 'not_configured') {
-        setKeyState('unavailable')
-        setKeyMessage(
-          credentialMode === 'default'
-            ? 'The server default Gemini key is not configured. You can switch to your own Gemini key or continue to test during the lesson.'
-            : 'No Gemini key was provided. Enter your own key or switch to default Gemini.',
-        )
-        return
-      }
-      if (reason === 'provider_unavailable' || reason === 'unsupported_model' || !reason) {
-        setKeyState('unavailable')
-        setKeyMessage(
-          result.error?.message ||
-            'Gemini could not be reached right now. You can retry, switch credential mode, or continue and test it during the lesson.',
-        )
-        return
-      }
-      setKeyState('error')
-      setKeyMessage(
-        reason === 'quota'
-          ? credentialMode === 'personal'
-            ? 'This key has no available quota. Check its limits in Google AI Studio or use the default connection.'
-            : 'The default Gemini quota is temporarily exhausted. You can switch to your own Gemini key or continue.'
-          : 'Gemini rejected this key. Create a new key or check its API restrictions.',
-      )
-    } catch {
-      setVerifiedConnection(false)
-      setKeyState('unavailable')
-      setKeyMessage(
-        'The connection test is unavailable. You can retry or continue and test the connection during the lesson.',
-      )
-    }
-  }
-
-  const continueWithoutVerification = () => {
-    removeGeminiKey()
-    setVerifiedConnection(false)
-    setStep(3)
-  }
+  const steps = demo ? [0, 1, 3] : [0, 1, 2, 3]
+  const voice = useNomiVoice(voiceChoice.selected)
 
   const testMicrophone = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      setMicState('unavailable')
-      return
-    }
-    const recognition = new SpeechRecognition()
-    recognition.continuous = false
-    recognition.interimResults = false
-    recognition.lang = 'en-US'
-    recognition.onresult = (event) => {
-      setHeardText(event.results[0]?.[0]?.transcript ?? '')
-      setMicState('ready')
-    }
-    recognition.onerror = () => setMicState('unavailable')
-    recognition.onend = () => {
-      setMicState((current) => (current === 'listening' ? 'idle' : current))
-    }
-    setMicState('listening')
-    recognition.start()
+    if (!voice.isDictating) setHeardText('')
+    voice.toggleDictation(setHeardText)
   }
 
   const hearNomi = () => {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(
-      'Hi, I’m Nomi. We’ll think through this one step at a time.',
-    )
-    utterance.rate = 0.96
-    utterance.pitch = 1.03
-    window.speechSynthesis.speak(utterance)
-  }
-
-  const enterLesson = () => {
-    removeGeminiKey()
-    const cleaned = credentialMode === 'personal' ? apiKey.trim() : ''
-    onComplete(credentialMode, cleaned, verifiedConnection)
+    if (voice.isPlaying) voice.stopAll()
+    else voice.play('Hi, I’m Nomi. Ready to give it a try? We’ll figure it out together, one step at a time.', '/nomi-audio/preview.mp3')
   }
 
   return (
@@ -179,25 +56,31 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
             <BrandMark className="size-8 text-sun" title="Nomi" />
             <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Nomi</span>
           </div>
-          <p className="hidden text-xs text-white/45 sm:block">Think it through.</p>
+          {demo ? <span className="rounded-full bg-cyan px-3 py-1.5 text-xs font-bold text-night-950">Mock Demo</span>
+            : <p className="hidden text-xs text-white/45 sm:block">Think it through.</p>}
         </header>
 
         <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)]">
           <section className="relative flex min-h-[360px] flex-col justify-between overflow-hidden bg-sun p-7 text-night-950 sm:p-10 lg:min-h-0 lg:p-12">
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 size-72 rounded-full bg-white/25 blur-2xl"
-            />
+              className="pointer-events-none absolute inset-0 origin-top scale-[0.88] sm:max-lg:[&>img]:object-[50%_54%]"
+              style={{
+                maskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent), linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.65) 5%, black 13%, black 52%, transparent 97%)',
+                maskComposite: 'intersect',
+              }}
+            >
+              <NomiPortrait sizes="(max-width: 1023px) 100vw, 58vw" />
+            </div>
             <div className="relative z-10 flex items-center justify-between">
               <div className="grid size-16 place-items-center rounded-2xl bg-night-950 text-sun shadow-lg">
                 <BrandMark className="size-9" />
               </div>
-              <span className="rounded-full border border-night-950/15 bg-night-950/8 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-night-950/70">
+              <span className="rounded-full border border-night-950/15 bg-sun/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-night-950/80">
                 Binary Search · 3 Turns
               </span>
             </div>
             <div className="relative z-10 mt-10 max-w-lg">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-night-950/55">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-night-950/75">
                 Your thinking partner
               </p>
               <p className="font-display text-3xl font-medium leading-[1.02] tracking-[-0.05em] text-balance sm:text-[44px]">
@@ -208,8 +91,8 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
 
           <section className="flex min-h-[520px] flex-col justify-center p-6 sm:p-10 lg:p-12">
             <div className="mx-auto w-full max-w-[470px]">
-              <div className="mb-8 flex items-center gap-2" aria-label={`Step ${step + 1} of 4`}>
-                {[0, 1, 2, 3].map((item) => (
+              <div className="mb-8 flex items-center gap-2" aria-label={`Step ${steps.indexOf(step) + 1} of ${steps.length}`}>
+                {steps.map((item) => (
                   <span
                     key={item}
                     className={`h-1.5 rounded-full transition-[width,background-color] ${
@@ -230,14 +113,14 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
                     Learn by thinking out loud.
                   </h1>
                   <p className="mt-5 max-w-md text-[15px] leading-7 text-white/55">
-                    Speak your reasoning. Nomi responds with one useful question and draws the idea
-                    on a shared whiteboard.
+                    {demo ? 'Practice one Binary Search lesson with scripted feedback. Type a trace, ask about a step, or tell Nomi where you feel stuck.'
+                      : 'Speak your reasoning. Nomi responds with one useful question and draws the idea on a shared whiteboard.'}
                   </p>
                   <div className="mt-8 grid gap-3">
                     {[
-                      ['01', 'Speak or type naturally'],
+                      ['01', demo ? 'Type your reasoning' : 'Speak or type naturally'],
                       ['02', 'Watch the reasoning appear'],
-                      ['03', 'Use default Gemini or your own key'],
+                      ['03', demo ? 'Listen with an optional device voice' : 'Use the default Gemini connection'],
                     ].map(([number, label]) => (
                       <div
                         key={number}
@@ -250,7 +133,7 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
                   </div>
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    onClick={() => { voice.play('Hi, I’m Nomi. Let’s explore binary search together.', '/nomi-audio/welcome.mp3'); setStep(1) }}
                     className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                   >
                     Meet Nomi <ArrowIcon />
@@ -261,6 +144,7 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
               {step === 1 && (
                 <div className="animate-enter">
                   <p className="mb-3 text-xs font-semibold text-cyan">A different kind of tutor</p>
+                  {voice.isPlaying && <button type="button" onClick={voice.stopAll} className="mb-3 text-sm text-cyan">Stop playback</button>}
                   <h1 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.045em] text-balance sm:text-[44px]">
                     A marker, a question, then your turn.
                   </h1>
@@ -294,17 +178,17 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
                   <div className="mt-8 flex gap-3">
                     <button
                       type="button"
-                      onClick={() => setStep(0)}
+                      onClick={() => { voice.stopAll(); setStep(0) }}
                       className="min-h-12 rounded-full border border-white/12 px-5 text-sm font-semibold text-white/65 transition-colors hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                     >
                       Back
                     </button>
                     <button
                       type="button"
-                      onClick={() => setStep(2)}
+                      onClick={() => { voice.stopAll(); setStep(demo ? 3 : 2) }}
                       className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                     >
-                      Connect Gemini <ArrowIcon />
+                      {demo ? 'Check audio' : 'Connect Gemini'} <ArrowIcon />
                     </button>
                   </div>
                 </div>
@@ -312,160 +196,23 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
 
               {step === 2 && (
                 <div className="animate-enter">
-                  <p className="mb-3 text-xs font-semibold text-cyan">Choose your Gemini credential</p>
+                  <p className="mb-3 text-xs font-semibold text-cyan">Gemini connection</p>
                   <h1 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.045em] text-balance sm:text-[44px]">
-                    Default or your own key.
+                    Use Default Gemini
                   </h1>
-                  <p className="mt-4 text-sm leading-6 text-white/52">
-                    Start immediately with the application&apos;s server-side Gemini connection, or
-                    use your own Gemini API key in memory for this session only.
-                  </p>
-
-                  <div className="mt-6 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Gemini credential mode">
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={credentialMode === 'default'}
-                      onClick={() => {
-                        setCredentialMode('default')
-                        setKeyState('idle')
-                        setKeyMessage('')
-                        setVerifiedConnection(false)
-                      }}
-                      className={`min-h-11 rounded-2xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
-                        credentialMode === 'default'
-                          ? 'border-sun bg-sun/12 text-sun'
-                          : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
-                      }`}
-                    >
-                      Use Default Gemini
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={credentialMode === 'personal'}
-                      onClick={() => {
-                        setCredentialMode('personal')
-                        setKeyState('idle')
-                        setKeyMessage('')
-                        setVerifiedConnection(false)
-                      }}
-                      className={`min-h-11 rounded-2xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan ${
-                        credentialMode === 'personal'
-                          ? 'border-cyan bg-cyan/12 text-cyan'
-                          : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
-                      }`}
-                    >
-                      Use My Own Gemini Key
-                    </button>
+                  <div className="mt-6 rounded-[20px] border border-white/8 bg-white/[0.035] p-4">
+                    <p className="text-sm font-semibold text-white/82">Server-side Gemini connection</p>
+                    <p className="mt-2 text-xs leading-5 text-white/58">
+                      The lesson uses the application’s configured Gemini connection.
+                    </p>
                   </div>
-
-                  <form
-                    className="mt-6"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      void validateCredential()
-                    }}
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                   >
-                    {credentialMode === 'personal' ? (
-                      <>
-                        <label htmlFor="gemini-key" className="text-xs font-semibold text-white/72">
-                          Gemini API key
-                        </label>
-                        <div className="mt-2 flex items-center rounded-2xl border border-white/12 bg-white/[0.045] p-1.5 focus-within:border-cyan/55">
-                          <input
-                            ref={inputRef}
-                            id="gemini-key"
-                            name="gemini-key"
-                            type={showKey ? 'text' : 'password'}
-                            value={apiKey}
-                            onChange={(event) => {
-                              setApiKey(event.target.value)
-                              setKeyState('idle')
-                              setKeyMessage('')
-                              setVerifiedConnection(false)
-                            }}
-                            autoComplete="off"
-                            spellCheck={false}
-                            placeholder="AIza…"
-                            className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-sm text-white placeholder:text-white/22"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowKey((visible) => !visible)}
-                            className="min-h-10 rounded-xl px-3 text-xs font-semibold text-white/48 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan"
-                          >
-                            {showKey ? 'Hide' : 'Show'}
-                          </button>
-                        </div>
-                        <p className="mt-3 text-xs leading-5 text-white/48">
-                          Kept in browser memory for this tab only—never saved to browser storage or
-                          logged.
-                        </p>
-                        <a
-                          href="https://aistudio.google.com/app/apikey"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-flex text-xs font-semibold text-cyan underline decoration-cyan/30 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan"
-                        >
-                          Create a free key in Google AI Studio
-                        </a>
-                      </>
-                    ) : (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-                        <p className="text-xs font-semibold text-white/82">
-                          Server-side Gemini connection
-                        </p>
-                        <p className="mt-1.5 text-xs leading-5 text-white/52">
-                          No personal API key needed. Requests stay server-side using the
-                          application&apos;s configured Gemini key.
-                        </p>
-                      </div>
-                    )}
-
-                    <div aria-live="polite" className="min-h-11 pt-2">
-                      {keyMessage && (
-                        <p
-                          className={`text-xs leading-5 ${
-                            keyState === 'valid'
-                              ? 'text-[#7ee2aa]'
-                              : keyState === 'error'
-                                ? 'text-[#ff9d8f]'
-                                : 'text-white/58'
-                          }`}
-                        >
-                          {keyMessage}
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={keyState === 'testing'}
-                      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun disabled:cursor-wait disabled:opacity-60"
-                    >
-                      {keyState === 'testing'
-                        ? 'Testing Connection…'
-                        : credentialMode === 'personal'
-                          ? 'Test & Use Key'
-                          : 'Test Default Gemini'}
-                      {keyState !== 'testing' && <ArrowIcon />}
-                    </button>
-
-                    {(credentialMode === 'default' ||
-                      keyState === 'unavailable' ||
-                      (credentialMode === 'personal' && apiKey.trim().length >= 20 && keyState === 'error')) && (
-                      <button
-                        type="button"
-                        onClick={continueWithoutVerification}
-                        className="mt-3 min-h-11 w-full rounded-full border border-white/12 text-xs font-semibold text-white/66 hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                      >
-                        {credentialMode === 'default'
-                          ? 'Continue with Default Gemini'
-                          : 'Continue With This Key'}
-                      </button>
-                    )}
-                  </form>
+                    Continue with Default Gemini <ArrowIcon />
+                  </button>
                 </div>
               )}
 
@@ -476,14 +223,17 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
                     Say it. See it. Solve it.
                   </h1>
                   <p className="mt-4 text-sm leading-6 text-white/52">
-                    Voice is the fastest way to think with Nomi. Typing always remains available.
+                    {demo ? 'Preview Nomi’s bundled narration or select an installed English voice. Tutor voice reads each reply. You can turn it off in the lesson. You can also read and type throughout.'
+                      : 'Try Nomi’s voice or dictate a few words. Your browser handles dictation, and you can always type instead.'}
                   </p>
                   <div className="mt-7 grid gap-3">
-                    <button
+                    <VoicePicker demo={demo} selected={voiceChoice.selected} onSelect={value => { voice.stopAll(); voiceChoice.onSelect(value) }} />
+                    {!demo && <button
                       type="button"
                       onClick={testMicrophone}
+                      disabled={voice.phase === 'mic-finishing'}
                       className={`flex min-h-16 items-center gap-4 rounded-[20px] border px-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan ${
-                        micState === 'listening'
+                        voice.isDictating
                           ? 'border-cyan/50 bg-cyan/8'
                           : 'border-white/10 bg-white/[0.035] hover:border-white/22'
                       }`}
@@ -493,20 +243,15 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
                       </span>
                       <span>
                         <span className="block text-sm font-semibold">
-                          {micState === 'listening'
-                            ? 'Listening…'
-                            : micState === 'ready'
-                              ? 'Microphone ready'
-                              : 'Test Microphone'}
+                          {voice.isDictating
+                            ? 'Stop dictation'
+                            : 'Test Microphone'}
                         </span>
                         <span className="mt-1 block text-xs text-white/42">
-                          {heardText ||
-                            (micState === 'unavailable'
-                              ? 'Voice is unavailable—typing will work normally.'
-                              : 'Say “I’m ready to learn.”')}
+                          Say “I’m ready to learn.”
                         </span>
                       </span>
-                    </button>
+                    </button>}
                     <button
                       type="button"
                       onClick={hearNomi}
@@ -516,16 +261,19 @@ export default function Onboarding({ startAtKey, onComplete }: OnboardingProps) 
                         <BrandMark className="size-5" />
                       </span>
                       <span>
-                        <span className="block text-sm font-semibold">Hear Nomi</span>
+                        <span className="block text-sm font-semibold">{voice.isPlaying ? 'Stop playback' : 'Hear Nomi'}</span>
                         <span className="mt-1 block text-xs text-white/42">
                           Check your tutor audio
                         </span>
                       </span>
                     </button>
                   </div>
+                  <p role="status" className="mt-2 text-xs leading-5 text-white/72">
+                    {voice.status}{heardText && ` You said “${heardText}”.`}
+                  </p>
                   <button
                     type="button"
-                    onClick={enterLesson}
+                    onClick={() => { voice.stopAll(); onComplete() }}
                     className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                   >
                     Start Lesson <ArrowIcon />

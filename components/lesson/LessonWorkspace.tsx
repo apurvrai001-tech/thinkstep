@@ -1,14 +1,16 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import NomiPortrait from '@/components/brand/NomiPortrait'
 import BrandMark from '@/components/brand/BrandMark'
 import Whiteboard from '@/components/lesson/Whiteboard'
-import { boardActionsForReply } from '@/lib/board/tutor-actions'
 import { initialBoardActions, type BoardAction } from '@/lib/board/types'
-import { providerHeaders, type CredentialMode } from '@/lib/provider-headers'
-import type { StartResponse, SubmitResponse } from '@/lib/server/tutor-service'
 import { exercise } from '@/lib/tutoring/exercise'
-import type { LearningSummary, TutoringAction } from '@/lib/tutoring/types'
+import { MAX_SUBMISSION_LENGTH, parseStart, parseTurn, readFailure, snapshotTurn, uncertainTurn,
+  type PendingTurn, type RequestFailure, type RunProjection, type Session, type WorkedSolutionAction } from '@/lib/tutoring/client'
+import type { LearningSummary } from '@/lib/tutoring/types'
+import { VoicePicker, type VoiceChoice } from '@/lib/voice/VoicePicker'
+import { useNomiVoice } from '@/lib/voice/use-nomi-voice'
 
 type Message = {
   id: number
@@ -16,24 +18,7 @@ type Message = {
   text: string
 }
 
-type RunProjection = StartResponse['response'] | SubmitResponse['response']
-type WorkedSolutionAction = Extract<TutoringAction, { kind: 'worked_solution' }>
-
-type ApiErrorState = {
-  code: string
-  message: string
-  retryable: boolean
-}
-
-type LessonWorkspaceProps = {
-  credentialMode: CredentialMode
-  apiKey: string
-  verified: boolean
-  onDisconnectKey: () => void
-  onReplayOnboarding: () => void
-}
-
-const MAX_SUBMISSION_LENGTH = 3000
+type LessonWorkspaceProps = { voiceChoice: VoiceChoice; onReplayOnboarding?: () => void; demo?: boolean; hostedDemo?: boolean }
 
 const initialMessage: Message = {
   id: 1,
@@ -91,16 +76,10 @@ const MoreIcon = () => (
   </svg>
 )
 
-export default function LessonWorkspace({
-  credentialMode,
-  apiKey,
-  verified,
-  onDisconnectKey,
-  onReplayOnboarding,
-}: LessonWorkspaceProps) {
+export default function LessonWorkspace({ onReplayOnboarding, demo = false, hostedDemo = false, voiceChoice }: LessonWorkspaceProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage])
   const [input, setInput] = useState('')
-  const [token, setToken] = useState<string | null>(null)
+  const [sessionReady, setSessionReady] = useState(false)
   const [projection, setProjection] = useState<RunProjection | null>(null)
   const [visibleExercise, setVisibleExercise] = useState<{
     values: readonly number[]
@@ -108,23 +87,23 @@ export default function LessonWorkspace({
     prompt: string
   }>(exercise)
   const [boardActions, setBoardActions] = useState<BoardAction[]>(initialBoardActions)
-  const [isListening, setIsListening] = useState(false)
   const [isStarting, setIsStarting] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [isTutorDrawing, setIsTutorDrawing] = useState(false)
-  const [isSpeaking, setIsSpeaking] = useState(false)
-  const [isMuted, setIsMuted] = useState(false)
+  const [voiceEnabled, setVoiceEnabled] = useState(true)
+  const voiceEnabledRef = useRef(true)
+  const voice = useNomiVoice(voiceChoice.selected)
+  const { isSpeaking, isDictating, stopAll: stopVoice, play } = voice
   const [summary, setSummary] = useState<LearningSummary | null>(null)
   const [workedSolution, setWorkedSolution] = useState<WorkedSolutionAction | null>(null)
   const [providerFallback, setProviderFallback] = useState(false)
-  const [requestError, setRequestError] = useState<ApiErrorState | null>(null)
+  const [requestError, setRequestError] = useState<RequestFailure | null>(null)
   const [resetSignal, setResetSignal] = useState(0)
   const [replaySignal, setReplaySignal] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [transcriptOpen, setTranscriptOpen] = useState(false)
   const [isDesktop, setIsDesktop] = useState(true)
 
-  const recognitionRef = useRef<NomiSpeechRecognition | null>(null)
   const threadRef = useRef<HTMLDivElement>(null)
   const activeRequestRef = useRef<AbortController | null>(null)
   const runGenerationRef = useRef(0)
@@ -134,6 +113,8 @@ export default function LessonWorkspace({
   const conversationTriggerRef = useRef<HTMLButtonElement>(null)
   const closeConversationRef = useRef<HTMLButtonElement>(null)
   const submittingRef = useRef(false)
+  const sessionRef = useRef<Session | null>(null)
+  const pendingRef = useRef<PendingTurn | null>(null)
 
   const ended = projection?.status === 'completed'
   const submissionCount = projection?.submissionCount ?? 0
@@ -160,14 +141,17 @@ export default function LessonWorkspace({
     closeConversationRef.current?.focus()
     const trigger = conversationTriggerRef.current
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setTranscriptOpen(false)
+      if (event.key === "Escape") {
+        stopVoice()
+        setTranscriptOpen(false)
+      }
     }
     window.addEventListener("keydown", onKey)
     return () => {
       window.removeEventListener("keydown", onKey)
       trigger?.focus()
     }
-  }, [isDesktop, transcriptOpen])
+  }, [isDesktop, transcriptOpen, stopVoice])
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -204,317 +188,184 @@ export default function LessonWorkspace({
     }
   }, [settingsOpen])
 
-  const stopSpeaking = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-    }
-    setIsSpeaking(false)
-  }, [])
-
-  const speak = useCallback(
-    (text: string) => {
-      if (isMuted || typeof window === 'undefined' || !('speechSynthesis' in window)) return
-      window.speechSynthesis.cancel()
-      setIsSpeaking(true)
-      const utterance = new SpeechSynthesisUtterance(text)
-      const voices = window.speechSynthesis.getVoices()
-      utterance.voice =
-        voices.find(
-          (voice) =>
-            voice.lang.startsWith('en') &&
-            /samantha|aria|ava|jenny|google.*english|zira/i.test(voice.name),
-        ) ??
-        voices.find((voice) => voice.lang.startsWith('en')) ??
-        null
-      utterance.rate = 1.01
-      utterance.pitch = 1
-      utterance.onend = () => setIsSpeaking(false)
-      utterance.onerror = () => setIsSpeaking(false)
-      window.speechSynthesis.speak(utterance)
-    },
-    [isMuted],
-  )
-
-  const initializeRun = useCallback(
-    async (announcePrompt: boolean) => {
-      stopSpeaking()
-      activeRequestRef.current?.abort()
-      const controller = new AbortController()
-      activeRequestRef.current = controller
-      runGenerationRef.current += 1
-      const generation = runGenerationRef.current
-
-      setIsStarting(true)
-      submittingRef.current = false
-      setIsLoading(false)
-      setRequestError(null)
-      setToken(null)
-      setProjection(null)
-      setMessages([initialMessage])
-      setInput('')
-      setBoardActions(initialBoardActions)
-      setSummary(null)
-      setWorkedSolution(null)
-      setProviderFallback(false)
-      setResetSignal((signal) => signal + 1)
-
-      try {
-        const response = await fetch('/api/tutor/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{}',
-          signal: controller.signal,
-        })
-        const data = (await response.json()) as StartResponse & {
-          error?: { code?: string; message?: string; retryable?: boolean }
-        }
-        if (generation !== runGenerationRef.current) return
-        if (!response.ok || !data.token || !data.response) {
-          setRequestError({
-            code: data.error?.code ?? 'start_failed',
-            message:
-              data.error?.message ?? 'Could not start a new tutoring run. Please try again.',
-            retryable: data.error?.retryable ?? true,
-          })
-          return
-        }
-        setToken(data.token)
-        setProjection(data.response)
-        if (data.exercise) setVisibleExercise(data.exercise)
-        if (announcePrompt) speak(initialMessage.text)
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-        if (generation !== runGenerationRef.current) return
-        setRequestError({
-          code: 'network_unavailable',
-          message: 'Could not reach the tutoring server to start this run.',
-          retryable: true,
-        })
-      } finally {
-        if (generation === runGenerationRef.current) {
-          setIsStarting(false)
-        }
-      }
-    },
-    [speak, stopSpeaking],
-  )
-
-  useEffect(() => {
+  const initializeRun = useCallback(async () => {
+    stopVoice()
+    activeRequestRef.current?.abort()
     const controller = new AbortController()
     activeRequestRef.current = controller
     const generation = ++runGenerationRef.current
+    sessionRef.current = null
+    pendingRef.current = null
+    submittingRef.current = false
 
-    void fetch("/api/tutor/start", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        const data = (await response.json()) as StartResponse & {
-          error?: { code?: string; message?: string; retryable?: boolean }
-        }
-        if (generation !== runGenerationRef.current) return
-        if (!response.ok || !data.token || !data.response) {
-          setRequestError({
-            code: data.error?.code ?? "start_failed",
-            message: data.error?.message ?? "Could not start a new tutoring run. Please try again.",
-            retryable: data.error?.retryable ?? true,
-          })
-          return
-        }
-        setToken(data.token)
-        setProjection(data.response)
-        if (data.exercise) setVisibleExercise(data.exercise)
-        speak(initialMessage.text)
-      })
-      .catch((error) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
-        if (generation !== runGenerationRef.current) return
-        setRequestError({
-          code: "network_unavailable",
-          message: "Could not reach the tutoring server to start this run.",
-          retryable: true,
-        })
-      })
-      .finally(() => {
-        if (generation === runGenerationRef.current) setIsStarting(false)
-      })
+    setIsStarting(true)
+    setSessionReady(false)
+    setIsLoading(false)
+    setRequestError(null)
+    setProjection(null)
+    setMessages([initialMessage])
+    setInput('')
+    setBoardActions(initialBoardActions)
+    setSummary(null)
+    setWorkedSolution(null)
+    setProviderFallback(false)
+    setResetSignal((signal) => signal + 1)
 
-    return () => {
-      runGenerationRef.current += 1
-      controller.abort()
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel()
+    try {
+      const response = await fetch(hostedDemo ? '/api/mock/start' : '/api/tutor/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"apiVersion":2}',
+        signal: controller.signal,
+      })
+      const body: unknown = await response.json()
+      if (generation !== runGenerationRef.current) return
+      if (!response.ok) {
+        setRequestError(readFailure(response, body, false))
+        return
       }
+      const started = parseStart(body)
+      sessionRef.current = {
+        sessionId: started.sessionId, capability: started.capability, version: 0, history: [],
+      }
+      setSessionReady(true)
+      setProjection(started.response)
+      setVisibleExercise(started.exercise)
+    } catch {
+      if (generation === runGenerationRef.current) {
+        setRequestError({ message: 'Could not start the tutoring session. Try again.', retryable: true })
+      }
+    } finally {
+      if (generation === runGenerationRef.current) setIsStarting(false)
     }
-  }, [speak])
+  }, [hostedDemo, stopVoice])
 
-  const submit = useCallback(
-    async (text: string, showSolution = false) => {
-      if (submittingRef.current || isStarting || isLoading || isTutorDrawing || ended || !token) return
+  const beginInitialRun = useEffectEvent(() => { void initializeRun() })
 
-      const generation = runGenerationRef.current
-      if (!showSolution && text.length > MAX_SUBMISSION_LENGTH) {
-        setRequestError({
-          code: 'too_long',
-          message: `Keep your reasoning under ${MAX_SUBMISSION_LENGTH} characters.`,
-          retryable: false,
-        })
+  useEffect(() => {
+    // Defer one tick so a development Strict Mode setup/cleanup does not start two sessions.
+    const timer = window.setTimeout(() => beginInitialRun(), 0)
+    return () => {
+      window.clearTimeout(timer)
+      runGenerationRef.current += 1
+      activeRequestRef.current?.abort()
+    }
+  }, [])
+
+  const retryAt = requestError?.retryAt
+  useEffect(() => {
+    if (retryAt === undefined) return
+    const timer = window.setTimeout(() => {
+      setRequestError(current => current?.retryAt === retryAt ? { ...current, retryAt: undefined } : current)
+    }, Math.min(2_147_483_647, Math.max(0, retryAt - Date.now())))
+    return () => window.clearTimeout(timer)
+  }, [retryAt])
+
+  const playReply = (text: string) => {
+    const session = sessionRef.current
+    if (!session || session.version === 0) return play(text, '/nomi-audio/lesson.mp3')
+    play(text, async signal => {
+      const reply = await fetch(hostedDemo ? '/api/mock/audio' : '/api/tutor/audio', {
+        method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.capability },
+        body: JSON.stringify({ sessionId: session.sessionId, version: session.version,
+          ...(hostedDemo ? { priorSubmissions: session.history } : {}) }),
+      })
+      if (!reply.ok) throw new Error('Audio unavailable')
+      return reply.blob()
+    })
+  }
+
+  const submit = async (text: string, showSolution = false, retry = false) => {
+    const session = sessionRef.current
+    if (submittingRef.current || voice.hasRecognition() || isStarting || isTutorDrawing || ended || !session) return
+    if (retry ? !requestError?.retryable || (retryAt !== undefined && Date.now() < retryAt)
+      : !!requestError || pendingRef.current !== null) return
+    if (!retry && !showSolution && text.length > MAX_SUBMISSION_LENGTH) return
+
+    const pending = retry ? pendingRef.current : snapshotTurn(session,
+      showSolution ? { kind: 'show_solution' } : { kind: 'message', text })
+    if (!pending) return
+    pendingRef.current = pending
+    submittingRef.current = true
+    stopVoice()
+    setIsLoading(true)
+    setRequestError(null)
+    const generation = runGenerationRef.current
+    const controller = new AbortController()
+    activeRequestRef.current = controller
+
+    try {
+      const response = await fetch(hostedDemo ? '/api/mock/submit' : '/api/tutor/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pending.capability },
+        body: pending.body,
+        signal: controller.signal,
+      })
+      const body: unknown = await response.json()
+      if (generation !== runGenerationRef.current) return
+      if (!response.ok) {
+        const error = readFailure(response, body, true)
+        if (requestError?.uncertain && error.retryable) setRequestError({ ...error, ...uncertainTurn() })
+        else setRequestError(error)
         return
       }
 
-      const learnerDisplayText = showSolution
-        ? 'Show me the solution'
-        : text.trim() || '(empty submission)'
-      const learnerMessage: Message = {
-        id: messageIdRef.current++,
-        role: 'learner',
-        text: learnerDisplayText,
+      const payload = parseTurn(body, pending)
+      if (hostedDemo && !payload.demoCapability) throw new Error('Missing demo history receipt')
+      sessionRef.current = {
+        ...session, capability: payload.demoCapability ?? session.capability, version: payload.version, history: [...session.history, pending.submission],
+      }
+      pendingRef.current = null
+      setProjection(payload.response)
+      if (pending.submission.kind === 'message') setInput('')
+      setProviderFallback(payload.source.fallback)
+      if (payload.boardActions.length) setBoardActions(current => [...current, ...payload.boardActions])
+
+      const action = payload.response.action
+      if (action.kind === 'worked_solution' && payload.response.workedSolutionAuthorized) {
+        setWorkedSolution(action)
+        setSummary(action.summary)
+      } else if (action.kind === 'summary') {
+        setSummary(action.summary)
       }
 
-      setRequestError(null)
-      setMessages((current) => [...current, learnerMessage])
-      submittingRef.current = true
-      setIsLoading(true)
-
-      const controller = new AbortController()
-      activeRequestRef.current = controller
-
-      try {
-        const response = await fetch('/api/tutor/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...providerHeaders(credentialMode, apiKey),
-          },
-          body: JSON.stringify({
-            token,
-            submission: showSolution
-              ? { kind: 'show_solution' }
-              : { kind: 'message', text },
-          }),
-          signal: controller.signal,
-        })
-
-        const payload = (await response.json()) as SubmitResponse & {
-          error?: { code?: string; message?: string; retryable?: boolean; attemptConsumed?: boolean }
-        }
-
-        if (generation !== runGenerationRef.current) return
-
-        if (!response.ok) {
-          setMessages((current) => current.filter((item) => item.id !== learnerMessage.id))
-          setRequestError({
-            code: payload.error?.code ?? 'request_failed',
-            message:
-              payload.error?.message ??
-              'Could not complete this submission. Your token and draft were preserved.',
-            retryable: payload.error?.retryable ?? true,
-          })
-          return
-        }
-
-        setToken(payload.token)
-        setProjection(payload.response)
-        if (!showSolution) setInput('')
-        setProviderFallback(payload.source.fallback)
-
-        const action = payload.response.action
-        const nextBoardActions = boardActionsForReply(
-          action,
-          payload.response.workedSolutionAuthorized,
-        )
-        if (nextBoardActions.length > 0) {
-          setBoardActions((current) => [...current, ...nextBoardActions])
-        }
-
-        if (action.kind === 'worked_solution' && payload.response.workedSolutionAuthorized) {
-          setWorkedSolution(action)
-          setSummary(action.summary)
-        } else if (action.kind === 'summary') {
-          setSummary(action.summary)
-        }
-
-        const tutorMessage: Message = {
-          id: messageIdRef.current++,
-          role: 'tutor',
-          text: payload.guidance,
-        }
-        setMessages((current) => [...current, tutorMessage])
-        speak(payload.guidance)
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-        if (generation !== runGenerationRef.current) return
-        setMessages((current) => current.filter((item) => item.id !== learnerMessage.id))
-        setRequestError({
-          code: 'network_unavailable',
-          message:
-            'Could not reach the tutoring server. Your run token, counters, and draft were preserved.',
-          retryable: true,
-        })
-      } finally {
+      const learnerMessage: Message = { id: messageIdRef.current++, role: 'learner',
+        text: pending.submission.kind === 'show_solution' ? 'Show me the solution' : pending.submission.text.trim() || '(empty submission)' }
+      const tutorMessage: Message = { id: messageIdRef.current++, role: 'tutor', text: payload.guidance }
+      setMessages(current => [...current, learnerMessage, tutorMessage])
+      if (voiceEnabledRef.current) playReply(payload.guidance)
+    } catch {
+      if (generation === runGenerationRef.current) setRequestError(uncertainTurn())
+    } finally {
+      if (generation === runGenerationRef.current) {
         submittingRef.current = false
-        if (generation === runGenerationRef.current) {
-          setIsLoading(false)
-        }
+        setIsLoading(false)
       }
-    },
-    [
-      apiKey,
-      credentialMode,
-      ended,
-      isLoading,
-      isStarting,
-      isTutorDrawing,
-      speak,
-      token,
-    ],
-  )
+    }
+  }
 
   const handleDrawingChange = useCallback((drawing: boolean) => {
     setIsTutorDrawing(drawing)
   }, [])
 
+  const togglePlayback = () => {
+    const enabled = !voiceEnabledRef.current
+    voiceEnabledRef.current = enabled
+    setVoiceEnabled(enabled)
+    if (voice.hasRecognition()) return
+    if (!enabled) stopVoice()
+    else if (sessionReady) playReply(messages.at(-1)?.text ?? '')
+  }
+
   const toggleListening = () => {
-    if (isListening) {
-      recognitionRef.current?.stop()
-      setIsListening(false)
-      return
-    }
-    if (isSpeaking) stopSpeaking()
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!Recognition) {
-      setMessages((current) => [
-        ...current,
-        {
-          id: messageIdRef.current++,
-          role: 'tutor',
-          text: 'Voice input is unavailable in this browser. Type your reasoning below instead.',
-        },
-      ])
-      return
-    }
-    const recognition = new Recognition()
-    recognition.continuous = false
-    recognition.interimResults = true
-    recognition.lang = 'en-US'
-    recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map((result) => result[0]?.transcript ?? '')
-        .join(' ')
-        .trim()
-      setInput(transcript.slice(0, MAX_SUBMISSION_LENGTH))
-    }
-    recognition.onend = () => setIsListening(false)
-    recognition.onerror = () => setIsListening(false)
-    recognitionRef.current = recognition
-    recognition.start()
-    setIsListening(true)
+    voice.toggleDictation(transcript => {
+      setInput(draft => [draft.trimEnd(), transcript].filter(Boolean).join(' ').slice(0, MAX_SUBMISSION_LENGTH))
+    })
   }
 
   const startNewRun = () => {
-    void initializeRun(true)
+    stopVoice()
+    if (!isStarting && (sessionReady || retryAt === undefined || Date.now() >= retryAt)) void initializeRun()
   }
 
   return (
@@ -531,6 +382,7 @@ export default function LessonWorkspace({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {demo && <span className="shrink-0 rounded-full bg-cyan px-3 py-1.5 text-xs font-bold text-night-950">Mock Demo</span>}
             <div className="hidden items-center gap-2 rounded-full bg-white/[0.045] px-3 py-2 text-[11px] text-white/52 sm:flex">
               <span className="size-1.5 rounded-full bg-cyan" />
               <span className="tabular-nums">
@@ -539,14 +391,14 @@ export default function LessonWorkspace({
             </div>
             <button
               type="button"
-              aria-label={isMuted ? 'Turn tutor voice on' : 'Mute tutor voice'}
-              onClick={() => {
-                if (!isMuted) stopSpeaking()
-                setIsMuted((muted) => !muted)
-              }}
-              className="grid size-10 place-items-center rounded-full text-white/48 transition-colors hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+              aria-label="Tutor voice"
+              aria-pressed={voiceEnabled}
+              title={voiceEnabled ? 'Turn tutor voice off' : 'Turn tutor voice on'}
+              onClick={togglePlayback}
+              className={`flex min-h-10 items-center justify-center gap-1 rounded-full text-white/70 ${demo ? 'px-1 text-[10px]' : 'w-10'} transition-colors hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan`}
             >
-              <SoundIcon muted={isMuted} />
+              <SoundIcon muted={!voiceEnabled} />
+              {demo && <span>Tutor voice {voiceEnabled ? 'on' : 'off'}</span>}
             </button>
             <button
               ref={settingsTriggerRef}
@@ -560,7 +412,7 @@ export default function LessonWorkspace({
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[260px_minmax(430px,1fr)_330px] xl:grid-cols-[290px_minmax(520px,1fr)_360px]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_330px] xl:grid-cols-[290px_minmax(520px,1fr)_360px]">
           <aside className="grid gap-3 border-b border-white/8 p-3 lg:grid-rows-[auto_1fr] lg:border-r lg:border-b-0 lg:p-4">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
               <div className="rounded-[18px] border border-white/8 bg-white/[0.035] p-3.5">
@@ -600,19 +452,23 @@ export default function LessonWorkspace({
                   <BrandMark className="size-7" />
                 </div>
                 <span className="rounded-full border border-night-950/15 bg-night-950/8 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-night-950/75">
-                  {credentialMode === 'personal' ? 'Personal Key' : 'Default Gemini'}
+                  {demo ? 'Scripted practice' : 'Default Gemini'}
                 </span>
+              </div>
+              <div className="pointer-events-none absolute inset-0 z-10">
+                <NomiPortrait sizes="290px" />
+                <div className="absolute inset-0 bg-gradient-to-t from-sun via-transparent to-transparent" />
               </div>
               <div className="relative z-10">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`size-2 rounded-full ${isListening ? 'animate-pulse bg-red-500' : isSpeaking || isTutorDrawing || isLoading || isStarting ? 'animate-pulse bg-blue-600' : 'bg-night-950'}`}
+                    className={`size-2 rounded-full ${isDictating ? 'animate-pulse bg-red-500' : isSpeaking || isTutorDrawing || isLoading || isStarting ? 'animate-pulse bg-blue-600' : 'bg-night-950'}`}
                   />
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.17em]">
                     {isStarting
                       ? 'Preparing run'
-                      : isListening
-                        ? 'Listening'
+                      : isDictating
+                        ? (voice.phase === 'listening' ? 'Listening' : voice.status)
                         : isSpeaking && isTutorDrawing
                           ? 'Speaking + drawing'
                           : isSpeaking
@@ -640,17 +496,17 @@ export default function LessonWorkspace({
                 <p className="mt-2 font-display text-[22px] font-medium leading-[1.08] tracking-[-0.04em]">
                   {isStarting
                     ? 'Setting up your Binary Search run.'
-                    : isListening
-                      ? 'Go ahead—I’m listening.'
+                    : isDictating
+                      ? (voice.phase === 'listening' ? 'Go ahead—I’m listening.' : 'You can keep typing.')
                       : isSpeaking
-                        ? 'Interrupt me anytime to answer.'
+                        ? (demo ? 'Turn off Tutor voice to stop playback.' : 'You can pause my voice or start dictation.')
                         : isTutorDrawing
                           ? 'Watch how the search range changes.'
                           : isLoading
                             ? 'I’m checking your reasoning.'
                             : ended
                               ? 'Review your summary or start fresh.'
-                              : 'Say or write the steps you take.'}
+                              : demo ? 'Type the steps you take.' : 'Say or write the steps you take.'}
                 </p>
               </div>
             </div>
@@ -687,6 +543,12 @@ export default function LessonWorkspace({
                 </button>
               </div>
             </div>
+            {demo && voiceEnabled && !voice.isPlaying && sessionReady && <button type="button"
+              onClick={() => playReply(messages.at(-1)?.text ?? '')}
+              className="mb-1 self-start rounded-full px-2 py-1 text-xs text-cyan focus-visible:outline">
+              Replay Nomi’s reply
+            </button>}
+            {demo && <p role="status" className={voice.status ? 'mb-2 px-1 text-xs text-white/80' : 'sr-only'}>{voice.status}</p>}
             <Whiteboard
               key={resetSignal}
               actions={boardActions}
@@ -712,22 +574,23 @@ export default function LessonWorkspace({
                     ? 'Run complete'
                     : isStarting
                       ? 'Starting run…'
-                      : isListening
-                        ? 'Listening live…'
-                        : isSpeaking
-                          ? 'Nomi is speaking · tap the mic to interrupt'
-                          : `${remainingSubmissions} turns left · ${remainingHints} hints left`}
+                      : `${remainingSubmissions} turns left · ${remainingHints} hints left`}
                 </p>
               </div>
+              {demo && <span className="rounded-full bg-cyan px-2.5 py-1 text-xs font-bold text-night-950 lg:hidden">Mock Demo</span>}
               <button
                 ref={closeConversationRef}
                 type="button"
-                onClick={() => setTranscriptOpen(false)}
+                onClick={() => { stopVoice(); setTranscriptOpen(false) }}
                 className="rounded-full px-3 py-2 text-[10px] font-semibold text-white/48 lg:hidden"
               >
                 Close
               </button>
             </div>
+
+            {!demo && <p role="status" className={voice.status ? 'border-b border-white/8 px-4 py-2 text-xs text-white/80' : 'sr-only'}>
+              {voice.status}
+            </p>}
 
             <div
               ref={threadRef}
@@ -753,7 +616,7 @@ export default function LessonWorkspace({
                         Nomi
                       </p>
                     )}
-                    {message.text}
+                    <p data-message-role={message.role}>{message.text}</p>
                   </div>
                 </div>
               ))}
@@ -838,7 +701,7 @@ export default function LessonWorkspace({
                   </span>
                   <button
                     type="button"
-                    disabled={isStarting || isLoading || isTutorDrawing || !token}
+                    disabled={isStarting || isLoading || isTutorDrawing || isDictating || !sessionReady || !!requestError}
                     onClick={() => void submit('', true)}
                     className="text-[9px] font-semibold text-white/48 underline decoration-white/15 underline-offset-3 transition-colors hover:text-white disabled:opacity-30"
                   >
@@ -851,28 +714,25 @@ export default function LessonWorkspace({
                     role="alert"
                     className="mb-2 rounded-xl border border-[#d9473f]/30 bg-[#d9473f]/12 px-3 py-2 text-[10px] leading-4 text-[#ffb4a8]"
                   >
-                    <p>{requestError.message}</p>
+                    <p>{requestError.message}{retryAt !== undefined && ' Retry is available after the server’s wait period.'}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {(requestError.code === 'expired_token' ||
-                        requestError.code === 'invalid_token' ||
-                        requestError.code === 'run_completed' ||
-                        requestError.code === 'start_failed' ||
-                        !token) && (
+                      {sessionReady && requestError.retryable ? (
                         <button
                           type="button"
+                          disabled={retryAt !== undefined || isLoading}
+                          onClick={() => void submit('', false, true)}
+                          className="rounded-full bg-sun px-2.5 py-1 text-[10px] font-bold text-night-950 disabled:opacity-50"
+                        >
+                          Retry submission
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={retryAt !== undefined || isStarting}
                           onClick={startNewRun}
-                          className="rounded-full bg-sun px-2.5 py-1 text-[10px] font-bold text-night-950"
+                          className="rounded-full bg-sun px-2.5 py-1 text-[10px] font-bold text-night-950 disabled:opacity-50"
                         >
                           Start New Run
-                        </button>
-                      )}
-                      {requestError.code === 'invalid_key' && (
-                        <button
-                          type="button"
-                          onClick={onDisconnectKey}
-                          className="rounded-full border border-white/20 px-2.5 py-1 text-[10px] font-semibold text-white"
-                        >
-                          Change Gemini Key
                         </button>
                       )}
                     </div>
@@ -888,45 +748,45 @@ export default function LessonWorkspace({
                 <div className="flex items-end gap-2 rounded-[19px] bg-white/[0.075] p-1.5 focus-within:ring-1 focus-within:ring-cyan/45">
                   <textarea
                     value={input}
-                    disabled={isStarting || isLoading || isTutorDrawing || !token}
+                    disabled={isStarting || isLoading || isTutorDrawing || !sessionReady || !!requestError}
                     maxLength={MAX_SUBMISSION_LENGTH}
                     rows={1}
                     name="learner-answer"
                     aria-label="Your reasoning"
-                    placeholder={isListening ? 'Listening…' : 'Say or type your reasoning…'}
+                    placeholder={demo ? 'Type your reasoning…' : 'Type or dictate your reasoning…'}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === 'Enter' && !event.shiftKey) {
+                      if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                         event.preventDefault()
-                        if (input.trim()) void submit(input)
+                        if (!event.repeat && input.trim()) void submit(input)
                       }
                     }}
                     className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-3 text-[11px] text-white placeholder:text-white/25 disabled:opacity-45"
                   />
-                  <button
+                  {!demo && <button
                     type="button"
-                    disabled={isStarting || isLoading || (isTutorDrawing && !isSpeaking) || !token}
+                    disabled={isStarting || isLoading || voice.phase === 'mic-finishing' || (isTutorDrawing && !isDictating && !voice.isPlaying) || !sessionReady || !!requestError}
                     onClick={toggleListening}
                     aria-label={
-                      isListening
-                        ? 'Stop listening'
-                        : isSpeaking
-                          ? 'Interrupt Nomi and answer'
-                          : 'Answer with voice'
+                      isDictating
+                        ? 'Stop dictation'
+                        : voice.isPlaying
+                          ? 'Interrupt Nomi and dictate'
+                          : 'Dictate your answer'
                     }
                     className={`grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan ${
-                      isListening
+                      isDictating
                         ? 'animate-listen bg-cyan text-night-950'
                         : 'bg-cream text-night-950 hover:bg-sun'
                     } disabled:cursor-not-allowed disabled:opacity-35`}
                   >
-                    <MicIcon filled={isListening} />
-                  </button>
+                    <MicIcon filled={isDictating} />
+                  </button>}
                 </div>
                 {input.trim() && (
                   <button
                     type="button"
-                    disabled={isStarting || isLoading || isTutorDrawing || !token}
+                    disabled={isStarting || isLoading || isTutorDrawing || isDictating || !sessionReady || !!requestError}
                     onClick={() => void submit(input)}
                     className="mt-2 min-h-9 w-full rounded-full bg-cyan text-[10px] font-bold text-night-950 transition-colors hover:bg-[#a8e7f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan disabled:opacity-40"
                   >
@@ -964,34 +824,21 @@ export default function LessonWorkspace({
                 ×
               </button>
             </div>
+            <div className="mt-4 grid gap-2"><VoicePicker demo={demo} selected={voiceChoice.selected} onSelect={value => { voice.stopAll(); voiceChoice.onSelect(value) }} />
+              <button type="button" className="text-sm text-cyan" onClick={() => voice.isPlaying ? voice.stopAll() : voice.play('Hi, I’m Nomi. Let’s explore binary search together.', '/nomi-audio/welcome.mp3')}>{voice.isPlaying ? 'Stop playback' : 'Preview voice'}</button>
+              <p role="status" className="text-xs">{voice.status}</p>
+            </div>
             <div className="mt-5 rounded-2xl bg-white/[0.04] p-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold">
-                  {credentialMode === 'personal'
-                    ? verified
-                      ? 'Personal Gemini key connected'
-                      : 'Personal Gemini key (unverified)'
-                    : verified
-                      ? 'Default Gemini connected'
-                      : 'Default server Gemini'}
+                  {demo ? 'Mock Demo' : 'Default server Gemini'}
                 </p>
-                <span
-                  className={`size-2 rounded-full ${verified ? 'bg-[#7ee2aa]' : 'bg-sun'}`}
-                />
+                <span className="size-2 rounded-full bg-sun" />
               </div>
               <p className="mt-2 text-xs leading-5 text-white/48">
-                {credentialMode === 'personal'
-                  ? 'Your personal key is kept only in browser memory for this tab and never persisted.'
-                  : 'Requests use the server-side Gemini credential with no key stored in the browser.'}
+                {demo ? 'Scripted feedback with typed answers.' : 'This lesson uses the configured server connection.'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onDisconnectKey}
-              className="mt-4 min-h-11 w-full rounded-full border border-[#d9473f]/30 text-xs font-bold text-[#ff9d8f] transition-colors hover:bg-[#d9473f]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff9d8f]"
-            >
-              Switch Credential or Update Key
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -1002,13 +849,13 @@ export default function LessonWorkspace({
             >
               Start New Run
             </button>
-            <button
+            {onReplayOnboarding && <button
               type="button"
-              onClick={onReplayOnboarding}
+              onClick={() => { stopVoice(); onReplayOnboarding() }}
               className="mt-2 min-h-11 w-full rounded-full text-xs font-semibold text-white/48 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Replay Onboarding
-            </button>
+            </button>}
           </section>
         </div>
       )}

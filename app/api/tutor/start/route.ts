@@ -1,8 +1,5 @@
-import { z } from "zod";
-import { startRun } from "../../../../lib/server/tutor-service";
-import { errorResponse, json, readJson } from "../../../../lib/server/http";
+import { tutorApi } from "../../../../lib/server/tutor-api";
+import { getTutorOrchestration } from "../../../../lib/server/tutor-api-config";
+
 export const runtime = "nodejs";
-export async function POST(request: Request) {
-  try { z.strictObject({}).parse(await readJson(request)); return json(startRun()); }
-  catch (error) { return errorResponse(error); }
-}
+export const POST = tutorApi(getTutorOrchestration).start;

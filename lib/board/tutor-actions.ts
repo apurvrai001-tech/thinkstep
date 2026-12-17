@@ -1,4 +1,5 @@
 import { sanitizeBoardActions, type BoardAction } from './types'
+import type { TraceStep } from '../tutoring/concept-card'
 import type { Misconception, TutoringAction } from '../tutoring/types'
 
 const hintLevel1Notes: Record<Misconception, BoardAction> = {
@@ -115,7 +116,11 @@ const hintLevel2Notes: Record<Misconception, BoardAction> = {
 }
 
 export function boardActionsForReply(
-  action: TutoringAction,
+  action: Exclude<TutoringAction, { kind: 'worked_solution' }> | {
+    kind: 'worked_solution'
+    trace: readonly TraceStep[]
+    result: { index: number; inspectedElements: number }
+  },
   workedSolutionAuthorized: boolean,
 ): BoardAction[] {
   if (action.kind === 'worked_solution' && workedSolutionAuthorized) {

@@ -25,6 +25,8 @@ const gapDescriptions: Record<Misconception, string> = {
   unknown: "tracing each boundary update and comparison",
 };
 
+const extension = "Explain why each discarded half cannot contain the target in your completed trace.";
+
 function clipQuote(quote: string): string {
   const clean = quote.replace(/\s+/g, " ").trim();
   return clean.length > 90 ? `${clean.slice(0, 87)}...` : clean;
@@ -41,6 +43,10 @@ function latestEvidenceQuote(turns: readonly Turn[], preferGaps = false): { quot
     if (quote) return { quote: clipQuote(quote), gap };
   }
   return null;
+}
+
+export function recommendationFor(reason: TerminationReason, gap: Misconception | null, turns: readonly Turn[]) {
+  return gap ?? latestEvidenceQuote(turns, true)?.gap ?? (reason === "correct" ? "trace_discarded_half_extension" : "unknown");
 }
 
 export function makeSummary(
@@ -80,11 +86,10 @@ export function makeSummary(
     }
   }
 
+  const recommendation = recommendationFor(reason,gap,turns);
   return summarySchema.parse({
     label,
     explanation,
-    nextStep: resolvedGap === null && reason === "correct"
-      ? "Explain why each discarded half cannot contain the target in your completed trace."
-      : recommendations[resolvedGap ?? "unknown"],
+    nextStep: recommendation === "trace_discarded_half_extension" ? extension : recommendations[recommendation],
   });
 }

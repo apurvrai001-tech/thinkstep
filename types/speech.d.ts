@@ -1,5 +1,5 @@
 type NomiSpeechRecognitionEvent = {
-  results: ArrayLike<{ 0: { transcript: string } }>
+  results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>
 }
 
 type NomiSpeechRecognition = {
@@ -8,9 +8,11 @@ type NomiSpeechRecognition = {
   lang: string
   start: () => void
   stop: () => void
+  abort: () => void
+  onstart: (() => void) | null
   onresult: ((event: NomiSpeechRecognitionEvent) => void) | null
   onend: (() => void) | null
-  onerror: (() => void) | null
+  onerror: ((event: { error: string }) => void) | null
 }
 
 interface Window {

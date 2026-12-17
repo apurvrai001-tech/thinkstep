@@ -7,10 +7,11 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { boardLayout } from '@/lib/board/layout'
 import { drawStrokeText } from '@/lib/board/stroke-text'
 import type { BoardAction, BoardColor, LearnerStroke, Point } from '@/lib/board/types'
 
-type Tool = 'pen' | 'eraser'
+type Tool = 'pen' | 'eraser' | 'scroll'
 
 type WhiteboardProps = {
   actions: BoardAction[]
@@ -66,16 +67,6 @@ const setupCanvas = (canvas: HTMLCanvasElement) => {
   if (!context) return null
   context.setTransform(ratio, 0, 0, ratio, 0, 0)
   return { context, width, height }
-}
-
-const getGeometry = (width: number, height: number) => {
-  const margin = Math.max(22, Math.min(52, width * 0.06))
-  const gap = Math.max(5, Math.min(12, width * 0.012))
-  const cell = Math.min(66, (width - margin * 2 - gap * 8) / 9)
-  const rowWidth = cell * 9 + gap * 8
-  const startX = (width - rowWidth) / 2
-  const y = Math.max(122, Math.min(190, height * 0.31))
-  return { margin, gap, cell, startX, y }
 }
 
 const drawMarkerLine = (
@@ -154,20 +145,28 @@ export default function Whiteboard({
   const drawTutorLayer = useCallback(() => {
     const canvas = tutorCanvasRef.current
     if (!canvas) return
+    const sheet = canvas.parentElement
+    if (!sheet || sheet.clientWidth === 0) return
+    const count = visibleActionCount.current + (activeActionProgress.current > 0 ? 1 : 0)
+    const visible = actions.slice(0, count)
+    const clearAt = visible.map(action => action.type).lastIndexOf('clearTutorLayer')
+    const renderedActions = visible.slice(clearAt + 1)
+    const layout = boardLayout(renderedActions, sheet.clientWidth)
+    sheet.style.height = `${layout.height}px`
     const setup = setupCanvas(canvas)
     if (!setup) return
     const { context, width, height } = setup
     context.clearRect(0, 0, width, height)
-    const { margin, gap, cell, startX, y } = getGeometry(width, height)
+    const { margin, gap, cell, startX, y } = layout
 
     context.textBaseline = 'middle'
     context.fillStyle = '#15202b'
     context.textAlign = 'left'
     context.font = '600 14px "IBM Plex Sans", sans-serif'
-    context.fillText('SORTED ARRAY', margin, y - 42)
+    context.fillText('SORTED ARRAY', margin, 26)
     context.fillStyle = '#6f756f'
     context.font = '500 12px "IBM Plex Sans", sans-serif'
-    context.fillText('Target: 31', margin + 108, y - 42)
+    context.fillText('Target: 31', width - margin - 65, 26)
 
     values.forEach((value, index) => {
       const x = startX + index * (cell + gap)
@@ -187,18 +186,6 @@ export default function Whiteboard({
       context.fillText(String(index), x + cell / 2, y + cell + 17)
     })
 
-    const notePositions = {
-      'top-left': { x: margin, y: 42, align: 'left' as CanvasTextAlign },
-      'top-center': { x: width / 2, y: 72, align: 'center' as CanvasTextAlign },
-      center: { x: width / 2, y: y + cell + 92, align: 'center' as CanvasTextAlign },
-      'bottom-left': { x: margin, y: height - 48, align: 'left' as CanvasTextAlign },
-      'bottom-center': {
-        x: width / 2,
-        y: height - 48,
-        align: 'center' as CanvasTextAlign,
-      },
-    }
-
     let range: { low: number; high: number; progress: number } | null = null
 
     let marker:
@@ -210,160 +197,122 @@ export default function Whiteboard({
         }
       | undefined
 
-    const renderedActions = actions.slice(0, Math.min(actions.length, visibleActionCount.current + 1))
-    let lastClearIndex = -1
-    renderedActions.forEach((action, index) => {
-      const completed = index < visibleActionCount.current || activeActionProgress.current > 0
-      if (action.type === 'clearTutorLayer' && completed) {
-        lastClearIndex = index
-      }
-    })
-
-    const latestAnchorAction = new Map<string, number>()
-    renderedActions.forEach((action, index) => {
-      if (index <= lastClearIndex) return
-      if (action.type === "writeNote" || action.type === "writeEquation") {
-        latestAnchorAction.set(action.anchor, index)
-      }
-    })
-
-    renderedActions.forEach((action, actionIndex) => {
-      if (actionIndex <= lastClearIndex) return
-      if ((action.type === "writeNote" || action.type === "writeEquation") && latestAnchorAction.get(action.anchor) !== actionIndex) return
+    const types = renderedActions.map(action => action.type)
+    const latestPoint = types.lastIndexOf('pointToIndex')
+    const latestRange = types.lastIndexOf('setRange')
+    renderedActions.forEach((action, rowIndex) => {
+      const actionIndex = rowIndex + clearAt + 1
       const isActive = actionIndex === visibleActionCount.current
       const rawProgress =
         actionIndex < visibleActionCount.current ? 1 : activeActionProgress.current
       const progress = isActive ? 1 - Math.pow(1 - rawProgress, 3) : 1
       if (progress <= 0) return
-      if (action.type === 'clearTutorLayer') return
-        if (action.type === 'setRange') {
-          range = { low: action.low, high: action.high, progress }
-          if (isActive) {
-            const left = startX + action.low * (cell + gap)
-            const right = startX + action.high * (cell + gap) + cell
-            marker = {
-              x: left + (right - left) * progress,
-              y: y + cell + 43,
-              color: colorMap.green,
-            }
+      if (action.type === 'setRange') {
+        range = { low: action.low, high: action.high, progress }
+        if (isActive) {
+          const left = startX + action.low * (cell + gap)
+          const right = startX + action.high * (cell + gap) + cell
+          marker = {
+            x: left + (right - left) * progress,
+            y: y + cell + 43,
+            color: colorMap.green,
           }
         }
+      }
 
-        if (action.type === 'writeEquation' || action.type === 'writeNote') {
-          const position = notePositions[action.anchor]
-          const textColor = action.type === 'writeNote' ? colorMap[action.color] : colorMap.blue
-          const textCursor = drawStrokeText(context, action.text, {
-            x: position.x,
-            y: position.y,
-            size: action.type === 'writeEquation' ? 22 : 20,
-            color: textColor,
-            progress: rawProgress,
-            align: position.align,
-          })
-          if (isActive && textCursor) {
-            marker = {
-              ...textCursor,
-              color: textColor,
-            }
-          }
-        }
-
-        if (action.type === 'pointToIndex') {
-          const x = startX + action.index * (cell + gap) + cell / 2
-          const top = y - 10
-          context.strokeStyle = colorMap.blue
-          context.fillStyle = colorMap.blue
-          context.lineWidth = 3
-          const labelProgress = Math.min(1, rawProgress / 0.42)
-          const arrowProgress = Math.max(0, Math.min(1, (rawProgress - 0.34) / 0.66))
-          const arrowStart = top - 48
-          const arrowEnd = arrowStart + 42 * arrowProgress
-          context.beginPath()
-          context.moveTo(x, arrowStart)
-          context.lineTo(x, arrowEnd)
-          context.stroke()
-          if (arrowProgress > 0.82) {
-            context.beginPath()
-            context.moveTo(x, top)
-            context.lineTo(x - 6, top - 10)
-            context.lineTo(x + 6, top - 10)
-            context.closePath()
-            context.fill()
-          }
-          const labelCursor = drawStrokeText(context, action.label, {
-            x,
-            y: top - 64,
-            size: 17,
-            color: colorMap.blue,
-            progress: labelProgress,
-            align: 'center',
-          })
-          if (isActive) {
-            marker =
-              labelProgress < 1 && labelCursor
-                ? { ...labelCursor, color: colorMap.blue }
-                : { x, y: arrowEnd, color: colorMap.blue }
-          }
-        }
-
-        if (action.type === 'crossOutRange') {
-          const x1 = startX + action.from * (cell + gap) + 5
-          const targetX2 = startX + action.to * (cell + gap) + cell - 5
-          const x2 = x1 + (targetX2 - x1) * progress
-          drawMarkerLine(
-            context,
-            [
-              { x: x1, y: y + 8 },
-              { x: x2, y: y + cell - 8 },
-            ],
-            colorMap.red,
-            3.6,
-          )
-          drawMarkerLine(
-            context,
-            [
-              { x: x1, y: y + cell - 8 },
-              { x: x2, y: y + 8 },
-            ],
-            colorMap.red,
-            3.6,
-          )
-          if (isActive) {
-            marker = {
-              x: x2,
-              y: y + cell - 8,
-              color: colorMap.red,
-            }
-          }
-        }
-
-        if (action.type === 'circleIndex') {
-          const x = startX + action.index * (cell + gap) + cell / 2
-          context.strokeStyle = colorMap[action.color]
-          context.lineWidth = 4
-          context.globalAlpha = 0.88
-          context.beginPath()
-          context.ellipse(
-            x,
-            y + cell / 2,
-            cell * 0.61,
-            cell * 0.59,
-            -0.08,
-            0,
-            Math.PI * 2 * progress,
-          )
-          context.stroke()
-          context.globalAlpha = 1
-          if (isActive) {
-            const angle = Math.PI * 2 * progress - 0.08
-            marker = {
-              x: x + Math.cos(angle) * cell * 0.61,
-              y: y + cell / 2 + Math.sin(angle) * cell * 0.59,
-              color: colorMap[action.color],
-            }
-          }
-        }
+      const row = layout.rows[rowIndex]
+      const textColor = action.type === 'writeNote' ? colorMap[action.color]
+        : action.type === 'setRange' ? colorMap.green : colorMap.blue
+      row.lines.forEach((line, index) => {
+        const part = rawProgress * row.lines.length - index
+        const cursor = drawStrokeText(context, line, {
+          x: margin, y: row.y + index * layout.lineHeight, size: layout.fontSize,
+          color: textColor, progress: part,
+        })
+        if (isActive && cursor && part > 0 && part <= 1) marker = { ...cursor, color: textColor }
       })
+
+      if (action.type === 'pointToIndex' && rowIndex === latestPoint && rowIndex > latestRange) {
+        const x = startX + action.index * (cell + gap) + cell / 2
+        const top = y - 10
+        context.strokeStyle = colorMap.blue
+        context.fillStyle = colorMap.blue
+        context.lineWidth = 3
+        const arrowProgress = Math.max(0, Math.min(1, (rawProgress - 0.34) / 0.66))
+        const arrowStart = top - 48
+        const arrowEnd = arrowStart + 42 * arrowProgress
+        context.beginPath()
+        context.moveTo(x, arrowStart)
+        context.lineTo(x, arrowEnd)
+        context.stroke()
+        if (arrowProgress > 0.82) {
+          context.beginPath()
+          context.moveTo(x, top)
+          context.lineTo(x - 6, top - 10)
+          context.lineTo(x + 6, top - 10)
+          context.closePath()
+          context.fill()
+        }
+      }
+
+      if (action.type === 'crossOutRange') {
+        const x1 = startX + action.from * (cell + gap) + 5
+        const targetX2 = startX + action.to * (cell + gap) + cell - 5
+        const x2 = x1 + (targetX2 - x1) * progress
+        drawMarkerLine(
+          context,
+          [
+            { x: x1, y: y + 8 },
+            { x: x2, y: y + cell - 8 },
+          ],
+          colorMap.red,
+          3.6,
+        )
+        drawMarkerLine(
+          context,
+          [
+            { x: x1, y: y + cell - 8 },
+            { x: x2, y: y + 8 },
+          ],
+          colorMap.red,
+          3.6,
+        )
+        if (isActive) {
+          marker = {
+            x: x2,
+            y: y + cell - 8,
+            color: colorMap.red,
+          }
+        }
+      }
+
+      if (action.type === 'circleIndex') {
+        const x = startX + action.index * (cell + gap) + cell / 2
+        context.strokeStyle = colorMap[action.color]
+        context.lineWidth = 4
+        context.globalAlpha = 0.88
+        context.beginPath()
+        context.ellipse(
+          x,
+          y + cell / 2,
+          cell * 0.61,
+          cell * 0.59,
+          -0.08,
+          0,
+          Math.PI * 2 * progress,
+        )
+        context.stroke()
+        context.globalAlpha = 1
+        if (isActive) {
+          const angle = Math.PI * 2 * progress - 0.08
+          marker = {
+            x: x + Math.cos(angle) * cell * 0.61,
+            y: y + cell / 2 + Math.sin(angle) * cell * 0.59,
+            color: colorMap[action.color],
+          }
+        }
+      }
+    })
 
     if (range) {
       const currentRange = range as { low: number; high: number; progress: number }
@@ -378,27 +327,13 @@ export default function Whiteboard({
       context.lineTo(right, y + cell + 43)
       context.lineTo(right, y + cell + 34)
       context.stroke()
-      if (currentRange.progress > 0.55) {
-        const label = `low ${currentRange.low}   ·   high ${currentRange.high}`
-        const labelProgress = Math.min(1, (currentRange.progress - 0.55) / 0.45)
-        const labelCursor = drawStrokeText(context, label, {
-          x: (left + targetRight) / 2,
-          y: y + cell + 65,
-          size: 16,
-          color: colorMap.green,
-          progress: labelProgress,
-          align: 'center',
-        })
-        if (
-          actions[visibleActionCount.current]?.type === 'setRange' &&
-          labelCursor &&
-          labelProgress < 1
-        ) {
-          marker = { ...labelCursor, color: colorMap.green }
-        }
-      }
     }
 
+    const viewport = sheet.parentElement
+    if (marker && viewport) {
+      if (marker.y > viewport.scrollTop + viewport.clientHeight - 18) viewport.scrollTop = marker.y - viewport.clientHeight + 36
+      else if (marker.y < viewport.scrollTop + 18) viewport.scrollTop = Math.max(0, marker.y - 42)
+    }
     const markerNode = tutorMarkerRef.current
     if (markerNode) {
       if (marker) {
@@ -423,7 +358,7 @@ export default function Whiteboard({
     items.forEach((stroke) => {
       const points = stroke.points.map((point) => ({
         x: point.x * width,
-        y: point.y * height,
+        y: point.y,
       }))
       const averagePressure =
         stroke.points.reduce((total, point) => total + point.pressure, 0) /
@@ -451,9 +386,10 @@ export default function Whiteboard({
     const isReplay = previousReplaySignal.current !== replaySignal
     previousResetSignal.current = resetSignal
     previousReplaySignal.current = replaySignal
+    if (isReplay || isReset) tutorCanvasRef.current?.parentElement?.parentElement?.scrollTo(0, 0)
     const previous = isReset || isReplay ? 0 : Math.min(previousActionCount.current, actions.length)
 
-    if (!isReset && !isReplay && actions.length <= previous) {
+    if (actions.length === 0 || (!isReset && !isReplay && actions.length <= previous)) {
       previousActionCount.current = actions.length
       visibleActionCount.current = actions.length
       activeActionProgress.current = 0
@@ -539,12 +475,13 @@ export default function Whiteboard({
     const rect = canvas.getBoundingClientRect()
     return {
       x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
-      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
+      y: Math.max(0, Math.min(rect.height, event.clientY - rect.top)),
       pressure: event.pressure > 0 ? event.pressure : 0.5,
     }
   }
 
   const startStroke = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (tool === 'scroll') return
     const point = toPoint(event)
     if (!point) return
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -574,7 +511,7 @@ export default function Whiteboard({
       const rect = event.currentTarget.getBoundingClientRect()
       activeStroke.current?.points.push({
         x: Math.max(0, Math.min(1, (nativeEvent.clientX - rect.left) / rect.width)),
-        y: Math.max(0, Math.min(1, (nativeEvent.clientY - rect.top) / rect.height)),
+        y: Math.max(0, Math.min(rect.height, nativeEvent.clientY - rect.top)),
         pressure: nativeEvent.pressure > 0 ? nativeEvent.pressure : 0.5,
       })
     })
@@ -609,7 +546,7 @@ export default function Whiteboard({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[26px] bg-paper shadow-[0_20px_60px_rgba(0,0,0,.25)]">
-      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-black/8 px-3 sm:px-4">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-1 border-b border-black/8 px-3 sm:px-4">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -635,6 +572,8 @@ export default function Whiteboard({
           >
             <Icon name="eraser" />
           </button>
+          <button type="button" aria-label="Scroll whiteboard" aria-pressed={tool === 'scroll'}
+            onClick={() => setTool('scroll')} className="size-9 rounded-xl text-lg text-ink aria-pressed:bg-ink aria-pressed:text-white">↕</button>
           <span className="mx-1 h-5 w-px bg-black/10" />
           {(['#15202b', '#2463eb', '#d9473f'] as const).map((swatch) => (
             <button
@@ -657,7 +596,7 @@ export default function Whiteboard({
         <div className="flex items-center gap-1">
           <div
             aria-live="polite"
-            className={`mr-1 flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[10px] font-semibold text-blue-700 transition-[opacity,transform] duration-200 ${
+            className={`mr-1 hidden xl:flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[10px] font-semibold text-blue-700 transition-[opacity,transform] duration-200 ${
               isDrawing
                 ? 'translate-y-0 opacity-100'
                 : 'pointer-events-none translate-y-1 opacity-0'
@@ -701,7 +640,9 @@ export default function Whiteboard({
           </button>
         </div>
       </div>
-      <div className="whiteboard-grid relative min-h-[380px] flex-1 overflow-hidden">
+      <div className="relative min-h-[360px] flex-1">
+        <div role="region" aria-label="Whiteboard pages" tabIndex={0} className="absolute inset-0 overflow-y-auto focus-visible:outline-blue-600">
+        <div className="whiteboard-grid relative min-h-full overflow-hidden">
         <canvas
           ref={tutorCanvasRef}
           aria-hidden="true"
@@ -710,7 +651,7 @@ export default function Whiteboard({
         <canvas
           ref={inkCanvasRef}
           aria-label="Interactive whiteboard. Draw with a marker or erase your strokes."
-          className="absolute inset-0 touch-none cursor-none select-none"
+          className={`absolute inset-0 select-none ${tool === 'scroll' ? 'pointer-events-none' : 'touch-none cursor-none'}`}
           onPointerDown={startStroke}
           onPointerMove={continueStroke}
           onPointerUp={finishStroke}
@@ -732,7 +673,7 @@ export default function Whiteboard({
         >
           <span className="absolute inset-x-0 top-2 h-1 bg-white/35" />
         </div>
-        {cursor.visible && (
+        {cursor.visible && tool !== 'scroll' && (
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-full ${
@@ -747,6 +688,8 @@ export default function Whiteboard({
             }}
           />
         )}
+        </div>
+        </div>
       </div>
     </div>
   )
