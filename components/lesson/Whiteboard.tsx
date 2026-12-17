@@ -7,6 +7,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { browserId } from '@/lib/browser-id'
 import { boardLayout } from '@/lib/board/layout'
 import { drawStrokeText } from '@/lib/board/stroke-text'
 import type { BoardAction, BoardColor, LearnerStroke, Point } from '@/lib/board/types'
@@ -486,7 +487,7 @@ export default function Whiteboard({
     if (!point) return
     event.currentTarget.setPointerCapture(event.pointerId)
     activeStroke.current = {
-      id: crypto.randomUUID(),
+      id: browserId(),
       color,
       width: tool === 'eraser' ? 26 : 3.4,
       mode: tool,
@@ -546,7 +547,7 @@ export default function Whiteboard({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[26px] bg-paper shadow-[0_20px_60px_rgba(0,0,0,.25)]">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-1 border-b border-black/8 px-3 sm:px-4">
+      <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-1 border-b border-black/8 px-3 sm:px-4">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -640,7 +641,7 @@ export default function Whiteboard({
           </button>
         </div>
       </div>
-      <div className="relative min-h-[360px] flex-1">
+      <div className="relative min-h-[360px] flex-1 lg:min-h-0">
         <div role="region" aria-label="Whiteboard pages" tabIndex={0} className="absolute inset-0 overflow-y-auto focus-visible:outline-blue-600">
         <div className="whiteboard-grid relative min-h-full overflow-hidden">
         <canvas

@@ -52,3 +52,7 @@ The onboarding portrait uses the unchanged 1288 × 1024 PNG as a full-panel cove
 ## Task 14C interaction behavior
 
 The existing avatar, onboarding steps, lesson layout, responsive conversation drawer and whiteboard stay in place. The Gemini step describes the server connection. The conversation displays retry and recovery controls inside the existing error panel. While the current result is uncertain, the original draft stays visible and the retry button is the only way to submit that turn. A start or reset opens a fresh lesson. Voice feedback about unavailable microphone support is separate from the tutor transcript.
+
+## TASK18A workspace scroll design
+
+Constrain the desktop lesson shell to the viewport with shrinkable grid and flex children. Conversation history and whiteboard pages own independent scrolling. The composer and headers remain outside the history scroller. Follow incoming responses only while the learner stays within 80 pixels of the bottom, and resume following after a reset or a return to the bottom. Mobile keeps its page layout and conversation drawer, with the drawer positioned inside the visual viewport when the keyboard resizes it. Use immediate scroll adjustments, preserve entry and board animations, and remove resize listeners and observers on exit.

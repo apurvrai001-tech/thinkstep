@@ -18,7 +18,7 @@ try {
   await copy('work/demo/next.config.ts', 'next.config.ts')
   for (const path of [
     'app/layout.tsx', 'components/TutorWorkspace.tsx', 'components/onboarding', 'lib/key-storage.ts', 'components/brand', 'components/lesson',
-    'lib/board', 'lib/tutoring', 'lib/voice', 'types', 'public/favicon.svg', 'public/nomi-tutor.png',
+    'lib/browser-id.ts', 'lib/board', 'lib/tutoring', 'lib/voice', 'types', 'public/favicon.svg', 'public/nomi-tutor.png',
     'work/demo/narration', 'public/nomi-audio', 'work/demo/assessment.ts', 'work/demo/fixtures.json', 'work/demo/service.ts',
     'package.json', 'tsconfig.json', 'postcss.config.mjs',
   ]) await copy(path)

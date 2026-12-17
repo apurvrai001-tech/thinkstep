@@ -104,6 +104,9 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   const [transcriptOpen, setTranscriptOpen] = useState(false)
   const [isDesktop, setIsDesktop] = useState(true)
 
+  const viewportRef = useRef<HTMLElement>(null)
+  const followThreadRef = useRef(true)
+  const threadContentRef = useRef<HTMLDivElement>(null)
   const threadRef = useRef<HTMLDivElement>(null)
   const activeRequestRef = useRef<AbortController | null>(null)
   const runGenerationRef = useRef(0)
@@ -122,11 +125,42 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   const remainingHints = projection?.remainingHints ?? 2
 
   useEffect(() => {
-    threadRef.current?.scrollTo({
-      top: threadRef.current.scrollHeight,
-      behavior: 'smooth',
-    })
+    const content = threadContentRef.current
+    if (!content) return
+    const follow = () => {
+      const thread = threadRef.current
+      if (thread && followThreadRef.current) thread.scrollTop = thread.scrollHeight
+    }
+    const observer = new ResizeObserver(follow)
+    observer.observe(content)
+    if (threadRef.current) observer.observe(threadRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (followThreadRef.current && threadRef.current) {
+      threadRef.current.scrollTop = threadRef.current.scrollHeight
+    }
   }, [messages, summary, workedSolution, requestError])
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const update = () => {
+      const element = viewportRef.current
+      if (!element) return
+      const keyboard = viewport.scale === 1
+      element.style.setProperty('--lesson-visible-height', (keyboard ? viewport.height : window.innerHeight) + 'px')
+      element.style.setProperty('--lesson-keyboard-inset', (keyboard ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0) + 'px')
+    }
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    return () => {
+      viewport.removeEventListener('resize', update)
+      viewport.removeEventListener('scroll', update)
+    }
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)")
@@ -203,6 +237,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
     setIsLoading(false)
     setRequestError(null)
     setProjection(null)
+    followThreadRef.current = true
     setMessages([initialMessage])
     setInput('')
     setBoardActions(initialBoardActions)
@@ -369,8 +404,8 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   }
 
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-night-950 p-2 text-cream sm:p-4">
-      <div className="mx-auto flex min-h-[calc(100dvh-1rem)] max-w-[1540px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-night-900 shadow-[0_35px_100px_rgba(0,0,0,.55)] sm:min-h-[calc(100dvh-2rem)]">
+    <main ref={viewportRef} className="min-h-dvh overflow-x-hidden lg:h-dvh lg:min-h-0 lg:overflow-hidden bg-night-950 p-2 text-cream sm:p-4">
+      <div className="mx-auto flex min-h-[calc(100dvh-1rem)] max-w-[1540px] flex-col lg:h-full overflow-hidden rounded-[28px] border border-white/10 bg-night-900 shadow-[0_35px_100px_rgba(0,0,0,.55)] sm:min-h-[calc(100dvh-2rem)] lg:min-h-0">
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/8 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <BrandMark className="size-8 shrink-0 text-sun" title="Nomi" />
@@ -412,8 +447,8 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_330px] xl:grid-cols-[290px_minmax(520px,1fr)_360px]">
-          <aside className="grid gap-3 border-b border-white/8 p-3 lg:grid-rows-[auto_1fr] lg:border-r lg:border-b-0 lg:p-4">
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)_330px] xl:grid-cols-[290px_minmax(520px,1fr)_360px]">
+          <aside className="grid min-h-0 gap-3 border-b border-white/8 p-3 lg:grid-rows-[auto_minmax(0,1fr)] lg:border-r lg:border-b-0 lg:p-4">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
               <div className="rounded-[18px] border border-white/8 bg-white/[0.035] p-3.5">
                 <div className="flex items-center justify-between gap-2">
@@ -442,7 +477,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
               </div>
             </div>
 
-            <div className="relative hidden min-h-[360px] flex-col justify-between overflow-hidden rounded-[26px] bg-sun p-5 text-night-950 lg:flex">
+            <div className="relative hidden min-h-0 flex-col justify-between overflow-hidden rounded-[26px] bg-sun p-5 text-night-950 lg:flex">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-white/25 blur-xl"
@@ -543,12 +578,15 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
                 </button>
               </div>
             </div>
-            {demo && voiceEnabled && !voice.isPlaying && sessionReady && <button type="button"
-              onClick={() => playReply(messages.at(-1)?.text ?? '')}
-              className="mb-1 self-start rounded-full px-2 py-1 text-xs text-cyan focus-visible:outline">
-              Replay Nomi’s reply
-            </button>}
-            {demo && <p role="status" className={voice.status ? 'mb-2 px-1 text-xs text-white/80' : 'sr-only'}>{voice.status}</p>}
+            {demo && <div className="h-12 shrink-0">
+              <button type="button"
+                disabled={!voiceEnabled || voice.isPlaying || !sessionReady}
+                onClick={() => playReply(messages.at(-1)?.text ?? '')}
+                className={`block h-6 rounded-full px-2 text-xs text-cyan focus-visible:outline ${voiceEnabled && !voice.isPlaying && sessionReady ? '' : 'invisible'}`}>
+                Replay Nomi’s reply
+              </button>
+              <p role="status" className="h-5 truncate px-1 text-xs text-white/80">{voice.status}</p>
+            </div>}
             <Whiteboard
               key={resetSignal}
               actions={boardActions}
@@ -562,7 +600,12 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
             id="conversation-panel"
             aria-label="Conversation"
             inert={!isDesktop && !transcriptOpen}
-            className={`fixed inset-x-2 bottom-2 z-30 flex max-h-[78dvh] flex-col overflow-hidden rounded-[26px] border border-white/10 bg-[#1b1c19] shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:max-h-none lg:rounded-none lg:border-0 lg:shadow-none ${
+            style={isDesktop ? undefined : {
+              bottom: 'calc(var(--lesson-keyboard-inset, 0px) + 0.5rem)',
+              maxHeight: 'min(78dvh, calc(var(--lesson-visible-height, 100dvh) - 1rem))',
+              height: 'min(78dvh, calc(var(--lesson-visible-height, 100dvh) - 1rem))',
+            }}
+            className={`fixed inset-x-2 bottom-2 z-30 flex min-h-0 max-h-[78dvh] flex-col overflow-hidden rounded-[26px] border border-white/10 bg-[#1b1c19] shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:max-h-none lg:rounded-none lg:border-0 lg:shadow-none ${
               transcriptOpen ? 'translate-y-0' : 'translate-y-[110%] lg:translate-y-0'
             }`}
           >
@@ -595,101 +638,107 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
             <div
               ref={threadRef}
               aria-live="polite"
+              onScroll={event => {
+                const thread = event.currentTarget
+                followThreadRef.current = thread.scrollHeight - thread.clientHeight - thread.scrollTop <= 80
+              }}
               className="hide-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
             >
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`animate-enter flex ${
-                    message.role === 'learner' ? 'justify-end' : 'justify-start'
-                  }`}
-                >
+              <div ref={threadContentRef} className="flex shrink-0 flex-col gap-3">
+                {messages.map((message) => (
                   <div
-                    className={`max-w-[91%] rounded-[18px] px-3.5 py-3 text-[12px] leading-[1.65] text-pretty ${
-                      message.role === 'learner'
-                        ? 'rounded-br-[5px] bg-cyan text-night-950'
-                        : 'rounded-bl-[5px] bg-white/[0.075] text-white/82'
+                    key={message.id}
+                    className={`animate-enter flex ${
+                      message.role === 'learner' ? 'justify-end' : 'justify-start'
                     }`}
                   >
-                    {message.role === 'tutor' && (
-                      <p className="mb-1 text-[8px] font-extrabold uppercase tracking-[0.15em] text-sun">
-                        Nomi
-                      </p>
-                    )}
-                    <p data-message-role={message.role}>{message.text}</p>
+                    <div
+                      className={`min-w-0 max-w-[91%] [overflow-wrap:anywhere] rounded-[18px] px-3.5 py-3 text-[12px] leading-[1.65] text-pretty ${
+                        message.role === 'learner'
+                          ? 'rounded-br-[5px] bg-cyan text-night-950'
+                          : 'rounded-bl-[5px] bg-white/[0.075] text-white/82'
+                      }`}
+                    >
+                      {message.role === 'tutor' && (
+                        <p className="mb-1 text-[8px] font-extrabold uppercase tracking-[0.15em] text-sun">
+                          Nomi
+                        </p>
+                      )}
+                      <p data-message-role={message.role}>{message.text}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
-              {(isLoading || isStarting) && (
-                <div className="flex items-center gap-1.5 px-2 py-3 text-white/30">
-                  <span className="size-1.5 animate-pulse rounded-full bg-sun" />
-                  <span className="size-1.5 animate-pulse rounded-full bg-sun [animation-delay:150ms]" />
-                  <span className="size-1.5 animate-pulse rounded-full bg-sun [animation-delay:300ms]" />
-                </div>
-              )}
-
-              {workedSolution && projection?.workedSolutionAuthorized && (
-                <div className="animate-enter mt-1 rounded-[20px] border border-cyan/25 bg-cyan/[0.06] p-4">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-cyan">
-                    Worked Solution
-                  </p>
-                  <div className="mt-3 overflow-x-auto">
-                    <table className="w-full text-left text-[11px] tabular-nums">
-                      <thead>
-                        <tr className="border-b border-white/10 text-[9px] uppercase tracking-[0.08em] text-white/45">
-                          <th className="py-1.5 pr-2">Step</th>
-                          <th className="py-1.5 pr-2">Low</th>
-                          <th className="py-1.5 pr-2">High</th>
-                          <th className="py-1.5 pr-2">Mid</th>
-                          <th className="py-1.5 pr-2">Val</th>
-                          <th className="py-1.5">Decision</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {workedSolution.trace.map((row) => (
-                          <tr key={row.step} className="border-b border-white/6 text-white/82">
-                            <td className="py-1.5 pr-2">{row.step}</td>
-                            <td className="py-1.5 pr-2">{row.low}</td>
-                            <td className="py-1.5 pr-2">{row.high}</td>
-                            <td className="py-1.5 pr-2">{row.mid}</td>
-                            <td className="py-1.5 pr-2">{row.value}</td>
-                            <td className="py-1.5">{row.decision}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                ))}
+                {(isLoading || isStarting) && (
+                  <div className="flex items-center gap-1.5 px-2 py-3 text-white/30">
+                    <span className="size-1.5 animate-pulse rounded-full bg-sun" />
+                    <span className="size-1.5 animate-pulse rounded-full bg-sun [animation-delay:150ms]" />
+                    <span className="size-1.5 animate-pulse rounded-full bg-sun [animation-delay:300ms]" />
                   </div>
-                  <p className="mt-3 text-[11px] font-semibold text-white/80">
-                    Final index {workedSolution.result.index} ·{' '}
-                    {workedSolution.result.inspectedElements} middle elements inspected
-                  </p>
-                </div>
-              )}
+                )}
 
-              {summary && projection?.summaryRequired && (
-                <div className="animate-enter mt-2 rounded-[20px] border border-sun/18 bg-sun/[0.07] p-4">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-sun">
-                    Understanding
-                  </p>
-                  <h2 className="mt-2 font-display text-lg font-semibold tracking-[-0.035em]">
-                    {summary.label}
-                  </h2>
-                  <p className="mt-2 text-[11px] leading-5 text-white/64">{summary.explanation}</p>
-                  <div className="mt-4 border-t border-sun/12 pt-3">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/40">
-                      Next step
+                {workedSolution && projection?.workedSolutionAuthorized && (
+                  <div className="animate-enter mt-1 rounded-[20px] border border-cyan/25 bg-cyan/[0.06] p-4">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-cyan">
+                      Worked Solution
                     </p>
-                    <p className="mt-1.5 text-[11px] leading-5 text-white/80">{summary.nextStep}</p>
+                    <div className="mt-3 overflow-x-auto">
+                      <table className="w-full text-left text-[11px] tabular-nums">
+                        <thead>
+                          <tr className="border-b border-white/10 text-[9px] uppercase tracking-[0.08em] text-white/45">
+                            <th className="py-1.5 pr-2">Step</th>
+                            <th className="py-1.5 pr-2">Low</th>
+                            <th className="py-1.5 pr-2">High</th>
+                            <th className="py-1.5 pr-2">Mid</th>
+                            <th className="py-1.5 pr-2">Val</th>
+                            <th className="py-1.5">Decision</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {workedSolution.trace.map((row) => (
+                            <tr key={row.step} className="border-b border-white/6 text-white/82">
+                              <td className="py-1.5 pr-2">{row.step}</td>
+                              <td className="py-1.5 pr-2">{row.low}</td>
+                              <td className="py-1.5 pr-2">{row.high}</td>
+                              <td className="py-1.5 pr-2">{row.mid}</td>
+                              <td className="py-1.5 pr-2">{row.value}</td>
+                              <td className="py-1.5">{row.decision}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="mt-3 text-[11px] font-semibold text-white/80">
+                      Final index {workedSolution.result.index} ·{' '}
+                      {workedSolution.result.inspectedElements} middle elements inspected
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={startNewRun}
-                    className="mt-4 min-h-11 w-full rounded-full bg-sun px-4 text-xs font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sun"
-                  >
-                    Start New Run
-                  </button>
-                </div>
-              )}
+                )}
+
+                {summary && projection?.summaryRequired && (
+                  <div className="animate-enter mt-2 rounded-[20px] border border-sun/18 bg-sun/[0.07] p-4">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-sun">
+                      Understanding
+                    </p>
+                    <h2 className="mt-2 font-display text-lg font-semibold tracking-[-0.035em]">
+                      {summary.label}
+                    </h2>
+                    <p className="mt-2 text-[11px] leading-5 text-white/64">{summary.explanation}</p>
+                    <div className="mt-4 border-t border-sun/12 pt-3">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/40">
+                        Next step
+                      </p>
+                      <p className="mt-1.5 text-[11px] leading-5 text-white/80">{summary.nextStep}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={startNewRun}
+                      className="mt-4 min-h-11 w-full rounded-full bg-sun px-4 text-xs font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sun"
+                    >
+                      Start New Run
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {!ended && (

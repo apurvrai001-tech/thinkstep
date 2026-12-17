@@ -1,3 +1,4 @@
+import { browserId } from '../browser-id'
 import { z } from 'zod'
 import { boardActionsForReply } from '../board/tutor-actions'
 import { sanitizeBoardActions } from '../board/types'
@@ -97,7 +98,7 @@ export function parseStart(payload: unknown) {
   return startSchema.parse(payload)
 }
 
-export function snapshotTurn(session: Session, submission: LearnerSubmission, idempotencyKey = crypto.randomUUID()): PendingTurn {
+export function snapshotTurn(session: Session, submission: LearnerSubmission, idempotencyKey = browserId()): PendingTurn {
   return {
     capability: session.capability, expectedVersion: session.version, submission,
     body: JSON.stringify({
