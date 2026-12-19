@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dictationError, preferredEnglishVoice, spokenText } from './browser-voice'
 
+// Reuse the media element activated by onboarding's user gesture across the
+// onboarding/workspace handoff. A new element can lose mobile autoplay permission.
+let narrationAudio: HTMLAudioElement | undefined
+
 type VoicePhase = 'idle' | 'audio-starting' | 'speaking' | 'mic-starting' | 'listening' | 'mic-finishing'
 
 const phaseLabel: Record<VoicePhase, string> = {
@@ -66,7 +70,7 @@ export function useNomiVoice(selected = '') {
     if (!text.trim()) return
     stopAll()
     if (selected === 'bundled' && clip) {
-      const audio = new Audio()
+      const audio = narrationAudio ??= new Audio()
       const controller = new AbortController()
       let url = ''
       cancelClip.current = () => {

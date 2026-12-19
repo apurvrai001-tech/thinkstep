@@ -222,7 +222,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
     }
   }, [settingsOpen])
 
-  const initializeRun = useCallback(async () => {
+  const initializeRun = useCallback(async (narrateInitial = false) => {
     stopVoice()
     activeRequestRef.current?.abort()
     const controller = new AbortController()
@@ -266,6 +266,9 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
       setSessionReady(true)
       setProjection(started.response)
       setVisibleExercise(started.exercise)
+      if (narrateInitial && voiceEnabledRef.current) {
+        play(initialMessage.text, demo ? '/nomi-audio/lesson.mp3' : undefined)
+      }
     } catch {
       if (generation === runGenerationRef.current) {
         setRequestError({ message: 'Could not start the tutoring session. Try again.', retryable: true })
@@ -273,9 +276,9 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
     } finally {
       if (generation === runGenerationRef.current) setIsStarting(false)
     }
-  }, [hostedDemo, stopVoice])
+  }, [demo, hostedDemo, play, stopVoice])
 
-  const beginInitialRun = useEffectEvent(() => { void initializeRun() })
+  const beginInitialRun = useEffectEvent(() => { void initializeRun(true) })
 
   useEffect(() => {
     // Defer one tick so a development Strict Mode setup/cleanup does not start two sessions.
