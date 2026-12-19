@@ -114,6 +114,36 @@ describe("admission failure semantics", () => {
     }
   });
 
+  it("fails closed after a committed start loses its SDK acknowledgement without retrying or refunding", async () => {
+    let acceptanceStarts = 0;
+    let committedClientStarts = 0;
+    const acceptance = vi.fn(async () => {
+      acceptanceStarts += 1;
+      return { allowed: true } as const;
+    });
+    const fetch = vi.fn((_input: unknown, init: RequestInit) => {
+      // Redis has executed the one-key fixed-window write, but the client
+      // never receives the success response before its deadline.
+      committedClientStarts += 1;
+      return new Promise<Response>((_resolve, reject) => {
+        init.signal!.addEventListener("abort", () => reject(init.signal!.reason), { once: true });
+      });
+    });
+    vi.stubGlobal("fetch", fetch);
+    vi.useRealTimers();
+    const redis = upstashClient("https://synthetic.upstash.io", "synthetic", 25)!;
+    const service = createAdmission((keys, windows) => redis.eval("synthetic admission script", keys,
+      [JSON.stringify(windows)]), quota, key, undefined, undefined, acceptance);
+
+    await expect(service.start(peer)).resolves.toMatchObject({ allowed: false, status: 503,
+      code: "admission_unavailable", attemptConsumed: false });
+    expect(acceptanceStarts).toBe(1);
+    expect(committedClientStarts).toBe(1);
+    expect(acceptance).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch.mock.calls[0][1].signal?.aborted).toBe(true);
+  });
+
   it("aborts an official SDK request and never automatically retries a state-changing check", async () => {
     const fetch = vi.fn((_input: unknown, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
       init.signal!.addEventListener("abort", () => reject(new Error("private transport failure")), { once: true });

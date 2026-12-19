@@ -297,6 +297,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   }, [retryAt])
 
   const playReply = (text: string) => {
+    if (!demo) return play(text)
     const session = sessionRef.current
     if (!session || session.version === 0) return play(text, '/nomi-audio/lesson.mp3')
     play(text, async signal => {
@@ -487,7 +488,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
                   <BrandMark className="size-7" />
                 </div>
                 <span className="rounded-full border border-night-950/15 bg-night-950/8 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-night-950/75">
-                  {demo ? 'Scripted practice' : 'Default Gemini'}
+                  {demo ? 'Scripted practice' : 'Live Tutor · Gemini'}
                 </span>
               </div>
               <div className="pointer-events-none absolute inset-0 z-10">

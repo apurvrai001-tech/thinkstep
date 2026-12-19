@@ -1,10 +1,14 @@
 import "server-only";
+import { acceptanceKey, createAcceptanceBudget, type AcceptanceBudget } from "./acceptance";
+import { createProjectQuotaAuthority, projectQuotaConfigSchema } from "./project-quota";
 import { Redis } from "@upstash/redis";
 import { z } from "zod";
 import { admissionScript, type RedisEval, type Window } from "./atomic";
 import { admissionLimit, callSchema, type GeminiCall, minuteMs, pacificWindow, type QuotaBudget,
   quotaSchema, tenMinutesMs, type VerifiedQuota } from "./budget";
 import { admissionKey, type TrustedClient } from "./keys";
+import { readAdmissionReply, type AdmissionStage } from "./diagnostics";
+import { connectRetentionGate, type RetentionGate } from "./retention";
 
 const productionPrefix = "thinkstep:admission:{v1}";
 const configurationKeySchema = /^[0-9a-f]{64}$/i;
@@ -15,7 +19,7 @@ const resultSchema = z.tuple([z.union([z.literal(-1), z.literal(0), z.literal(1)
 type Rejection = {
   readonly allowed: false;
   readonly status: 429 | 503;
-  readonly code: "rate_limited" | "admission_unavailable";
+  readonly code: "rate_limited" | "admission_unavailable" | "retention_unavailable";
   readonly retryAfter: number;
   readonly retryable: true;
   readonly attemptConsumed: false;
@@ -27,6 +31,7 @@ function reject(status: 429 | 503, retryAfter: number): Rejection {
     retryable: true, attemptConsumed: false };
 }
 const unavailable = () => reject(503, 1);
+const retentionUnavailable = (): Rejection => ({ ...unavailable(), code: "retention_unavailable" });
 
 export function admissionErrorResponse(decision: Rejection) {
   return Response.json({ error: { code: decision.code,
@@ -51,7 +56,8 @@ export interface ProjectQuotaAuthority {
 
 export function createAdmission(
   evaluate: RedisEval | undefined, rawQuota: VerifiedQuota | undefined, secret: Uint8Array | undefined,
-  prefix = productionPrefix, projectQuota?: ProjectQuotaAuthority,
+  prefix = productionPrefix, projectQuota?: ProjectQuotaAuthority, acceptance?: AcceptanceBudget,
+  retention?: RetentionGate,
 ) {
   const quota = quotaSchema.safeParse(rawQuota);
   const configuration = quota.success && Date.parse(quota.data.verifiedAt) <= Date.now() &&
@@ -61,12 +67,13 @@ export function createAdmission(
     (prefix !== freshRedisPrefix || projectQuota !== undefined)
     ? { quota: quota.data, key: Buffer.from(secret), evaluate } : undefined;
 
-  async function check(checks: Check[]): Promise<AdmissionDecision> {
+  async function check(stage: AdmissionStage, checks: Check[]): Promise<AdmissionDecision> {
     if (!configuration) return unavailable();
     try {
-      const reply = resultSchema.safeParse(await configuration.evaluate(checks.map(c => c.key), checks.map(c => c.window)));
-      if (!reply.success) return unavailable();
-      const [allowed, retryMs] = reply.data;
+      const reply = await readAdmissionReply(stage,
+        () => configuration.evaluate(checks.map(c => c.key), checks.map(c => c.window)), resultSchema);
+      if (!reply) return unavailable();
+      const [allowed, retryMs] = reply;
       if (allowed === 1 && retryMs === 0) return { allowed: true };
       if (allowed === 0 && retryMs > 0) return reject(429, Math.ceil(retryMs / 1000));
       return unavailable();
@@ -115,20 +122,32 @@ export function createAdmission(
     projectQuotaReady: prefix !== freshRedisPrefix || projectQuota !== undefined,
     async start(client: TrustedClient | null): Promise<AdmissionDecision> {
       if (!configuration || !client) return unavailable();
-      return check([{ key: admissionKey(configuration.key, prefix, "start", client), window: fixed(3, tenMinutesMs) }]);
+      if (retention && !await retention.healthy()) return retentionUnavailable();
+      if (acceptance) { const reserved = await acceptance("start"); if (!reserved.allowed) return reserved; }
+      const admitted = await check("start", [{ key: admissionKey(configuration.key, prefix, "start", client), window: fixed(3, tenMinutesMs) }]);
+      if (!admitted.allowed) return admitted;
+      return retention && !await retention.start() ? retentionUnavailable() : admitted;
     },
     async validateCredential(client: TrustedClient | null, call: GeminiCall): Promise<AdmissionDecision> {
       const checks = providerChecks(call);
       if (!configuration || !client || !checks) return unavailable();
       const global = await reserveProjectQuota(call);
       if (!global.allowed) return global;
-      return check([{ key: admissionKey(configuration.key, prefix, "credential", client), window: rolling(5, tenMinutesMs) },
+      return check("credential", [{ key: admissionKey(configuration.key, prefix, "credential", client), window: rolling(5, tenMinutesMs) },
         ...checks]);
     },
-    async submit(client: TrustedClient | null, authenticatedSessionId: string): Promise<AdmissionDecision> {
+    async bindSession(sessionId: string): Promise<AdmissionDecision> {
+      return acceptance ? acceptance("bind", sessionId) : { allowed: true };
+    },
+    async submit(client: TrustedClient | null, authenticatedSessionId: string, requestId?: string): Promise<AdmissionDecision> {
       const session = sessionSchema.safeParse(authenticatedSessionId);
       if (!configuration || !client || !session.success) return unavailable();
-      return check([
+      if (retention && !await retention.healthy()) return retentionUnavailable();
+      if (acceptance) {
+        if (!requestId || !sessionSchema.safeParse(requestId).success) return unavailable();
+        const reserved = await acceptance("submit", session.data, requestId); if (!reserved.allowed) return reserved;
+      }
+      return check("submit", [
         { key: admissionKey(configuration.key, prefix, "submit-client", client), window: rolling(20, minuteMs) },
         { key: admissionKey(configuration.key, prefix, "submit-session", session.data), window: rolling(5, minuteMs) },
       ]);
@@ -136,8 +155,10 @@ export function createAdmission(
     async providerCall(call: GeminiCall): Promise<AdmissionDecision> {
       const checks = providerChecks(call);
       if (!checks) return unavailable();
+      if (retention && !await retention.healthy()) return retentionUnavailable();
+      if (acceptance) { const reserved = await acceptance("dispatch", String(call.inputTokens)); if (!reserved.allowed) return reserved; }
       const global = await reserveProjectQuota(call);
-      return global.allowed ? check(checks) : global;
+      return global.allowed ? check("provider", checks) : global;
     },
   };
 }
@@ -162,9 +183,29 @@ export function connectAdmission() {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const parsedSecret = process.env.THINKSTEP_ADMISSION_HMAC_KEY;
   const secret = parsedSecret && configurationKeySchema.test(parsedSecret) ? Buffer.from(parsedSecret, "hex") : undefined;
-  const client = upstashClient(fresh ? freshRedisUrl(url) : url, process.env.UPSTASH_REDIS_REST_TOKEN);
+  let client: ReturnType<typeof upstashClient>;
+  try { client = upstashClient(fresh ? freshRedisUrl(url) : url, process.env.UPSTASH_REDIS_REST_TOKEN); }
+  catch { /* Missing or mismatched target pins leave admission disabled. */ }
   let quota: VerifiedQuota | undefined;
   try { quota = JSON.parse(process.env.THINKSTEP_GEMINI_QUOTAS ?? "null") ?? undefined; } catch { /* Disabled. */ }
-  return createAdmission(client ? (keys, windows) => client.eval(admissionScript, keys, [JSON.stringify(windows)]) : undefined,
-    quota, secret, fresh ? freshRedisPrefix : productionPrefix);
+  const prefix = fresh ? freshRedisPrefix : productionPrefix;
+  let authority: ProjectQuotaAuthority | undefined;
+  let acceptance: AcceptanceBudget | undefined;
+  try {
+    const config = projectQuotaConfigSchema.parse({
+      quota, epoch: process.env.THINKSTEP_QUOTA_EPOCH,
+      allocation: JSON.parse(process.env.THINKSTEP_QUOTA_ALLOCATION ?? "null"),
+    });
+    if (client && secret) {
+      const evaluate = (script: string, keys: string[], args: string[]) => client!.eval(script, keys, args);
+      authority = createProjectQuotaAuthority(evaluate, config, secret, prefix);
+      if (process.env.THINKSTEP_ADMISSION_PROXY === "owner-loopback") {
+        acceptance = createAcceptanceBudget(evaluate, acceptanceKey(secret, prefix, config.quota.projectId,
+          config.quota.model, config.epoch), { projectId: config.quota.projectId, model: config.quota.model, epoch: config.epoch });
+      }
+    }
+  } catch { /* Missing verified allocation or epoch leaves the authority absent. */ }
+  return createAdmission(client ? (keys, windows) => client!.eval(admissionScript, keys, [JSON.stringify(windows)]) : undefined,
+    quota, secret, prefix, process.env.THINKSTEP_ADMISSION_PROXY === "owner-loopback" && !acceptance ? undefined : authority,
+    acceptance, fresh ? connectRetentionGate() : undefined);
 }

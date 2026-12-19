@@ -5,7 +5,7 @@ import LessonWorkspace from '@/components/lesson/LessonWorkspace'
 import Onboarding from '@/components/onboarding/Onboarding'
 import { removeGeminiKey } from '@/lib/key-storage'
 
-export default function TutorWorkspace({ demo = false, hostedDemo = false }: { demo?: boolean; hostedDemo?: boolean }) {
+export default function TutorWorkspace({ demo = false, hostedDemo = false, liveAvailable = false }: { demo?: boolean; hostedDemo?: boolean; liveAvailable?: boolean }) {
   const [lessonOpen, setLessonOpen] = useState(false)
 
   const [selected, onSelect] = useState(demo ? 'bundled' : '')
@@ -15,5 +15,5 @@ export default function TutorWorkspace({ demo = false, hostedDemo = false }: { d
 
   return lessonOpen
     ? <LessonWorkspace voiceChoice={voiceChoice} demo={demo} hostedDemo={hostedDemo} onReplayOnboarding={() => setLessonOpen(false)} />
-    : <Onboarding voiceChoice={voiceChoice} demo={demo} onComplete={() => setLessonOpen(true)} />
+    : <Onboarding voiceChoice={voiceChoice} demo={demo} liveAvailable={liveAvailable} onComplete={() => setLessonOpen(true)} />
 }

@@ -34,7 +34,8 @@ export type GuidanceFallbackReason =
   | "provider_unsupported_model"
   | "provider_configuration"
   | "provider_invalid_output"
-  | "provider_unavailable";
+  | "provider_unavailable"
+  | "provider_gateway_timeout";
 
 export interface GuidanceResult {
   response: Transition["response"];
@@ -100,6 +101,7 @@ export function unsafeText(text: string, active: boolean): boolean {
 function mapFallbackReason(error: unknown): GuidanceFallbackReason {
   if (error instanceof GuidanceValidationError) return error.reason;
   if (error instanceof z.ZodError) return "invalid_schema";
+  if (error instanceof ProviderError && error.reason === "http_status" && error.httpStatus === 504) return "provider_gateway_timeout";
   if (error instanceof ProviderError) return `provider_${error.code}` as GuidanceFallbackReason;
   return "provider_unavailable";
 }
@@ -211,7 +213,12 @@ export async function guide(t: Transition, personalKey?: string, admittedGenerat
     }
     return { response, guidance: parsed.guidance, source: "gemini", fallback: false };
   } catch (error) {
-    if (admittedGenerate && !(error instanceof GuidanceValidationError || error instanceof z.ZodError)) throw error;
+    // A confirmed upstream guidance 503/504 can use the already authorized local
+    // text. Admission/lease failures and all other provider errors still escape.
+    const upstreamUnavailable = error instanceof ProviderError &&
+      error.code === "unavailable" && error.reason === "http_status" && (error.httpStatus === 503 || error.httpStatus === 504);
+    if (admittedGenerate && !upstreamUnavailable &&
+        !(error instanceof GuidanceValidationError || error instanceof z.ZodError)) throw error;
     return {
       ...base,
       guidance: `Rule-based fallback: ${base.guidance}`,

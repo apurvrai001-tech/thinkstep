@@ -1,5 +1,6 @@
-import { assertFreshExercise } from "./fresh-staging.mjs";
+import { readLiveConfig } from "./live-config";
 import "server-only";
+import { emitHealth, observeStage, healthElapsed } from "./health";
 import { z } from "zod";
 import { assess } from "../ai/assess";
 import { guide } from "../ai/guide";
@@ -42,8 +43,12 @@ export function orchestrationErrorResponse(error: OrchestrationError) {
     ...(error.retryAfter === undefined ? {} : { "Retry-After": String(error.retryAfter) }),
   } });
 }
-function check(decision: AdmissionDecision) {
-  if (!decision.allowed) throw new OrchestrationError(decision.code, decision.status, decision.retryAfter);
+function check(decision: AdmissionDecision, scope: "start" | "submit" | "provider") {
+  if (!decision.allowed) {
+    if (decision.code === "retention_unavailable") emitHealth({ event: "retention_denial", scope });
+    else emitHealth({ event: "quota_denial", scope, status: decision.status });
+    throw new OrchestrationError(decision.code, decision.status, decision.retryAfter);
+  }
 }
 function failure(error: unknown): OrchestrationError {
   if (error instanceof OrchestrationError) return error;
@@ -62,18 +67,20 @@ function reply(projection: ReplayProjection) {
 }
 
 type Repo = ReturnType<typeof tutorRepository>;
-type Admission = Pick<ReturnType<typeof connectAdmission>,"start"|"submit"|"providerCall">;
+type Admission = Pick<ReturnType<typeof connectAdmission>,"start"|"submit"|"providerCall"> & Partial<Pick<ReturnType<typeof connectAdmission>,"bindSession">>;
 export type ProviderDiagnostic = { stage: "assessment" | "guidance"; code: ProviderError["code"];
   reason: ProviderFailureReason; httpStatus?: number; transportCode?: ProviderTransportCode };
 
 // Only server composition supplies dependencies, exercise and policy version.
 export function tutoringOrchestration(repo: Repo, admission: Admission, generate: (req: GenerationRequest, timeoutMs: number) => Promise<unknown>,
-  exerciseVersion: string, policyVersion: string, diagnose?: (event: ProviderDiagnostic) => void) {
+  exerciseVersion: string, policyVersion: string, diagnose?: (event: ProviderDiagnostic) => void, scope = { projectId, model }) {
   return {
     async start(client: TrustedClient | null) {
       try {
-        check(await admission.start(client));
-        return await repo.startSession(exerciseVersion,policyVersion);
+        check(await admission.start(client), "start");
+        const session = await repo.startSession(exerciseVersion,policyVersion);
+        if (admission.bindSession) check(await admission.bindSession(session.sessionId), "start");
+        return session;
       } catch (error) { throw failure(error); }
     },
     async submit(client: TrustedClient | null, input: unknown) {
@@ -88,7 +95,11 @@ export function tutoringOrchestration(repo: Repo, admission: Admission, generate
       let lease: Parameters<Repo["complete"]>[0] | undefined;
       try {
         const result = await repo.reserve(turn);
-        if (result.status === "replay") return reply(result.projection);
+        if (result.status === "replay") {
+          const replayed = reply(result.projection);
+          emitHealth({ event: "replay" });
+          return replayed;
+        }
         if (result.status !== "reserved") {
           if (result.status === "expired") throw new OrchestrationError("invalid_or_expired",401);
           // SQL returns failed only for a sticky, non-retryable request.
@@ -99,7 +110,8 @@ export function tutoringOrchestration(repo: Repo, admission: Admission, generate
         lease = result.lease;
         if (!result.state || lease.policyVersion !== policyVersion || lease.exerciseVersionId !== exerciseVersion)
           throw new PersistenceError("configuration");
-        check(await admission.submit(client,turn.sessionId));
+        const state = result.state;
+        check(await admission.submit(client,turn.sessionId,turn.requestId), "submit");
         const expires = Date.parse(lease.expiresAt);
         const assertLease = () => {
           if (!(Date.now() < expires)) throw new PersistenceError("fenced");
@@ -112,15 +124,26 @@ export function tutoringOrchestration(repo: Repo, admission: Admission, generate
           if (retryOf && !canRetry()) throw retryOf;
           assertLease();
           // Conservative UTF-8 input estimate including instructions, schema and framing.
-          check(await admission.providerCall({projectId,model,inputTokens: Buffer.byteLength(JSON.stringify(request))+256}));
+          check(await admission.providerCall({projectId: scope.projectId,model: scope.model,inputTokens: Buffer.byteLength(JSON.stringify(request))+256}), "provider");
           assertLease();
           const timeoutMs = providerStage === "assessment" ? remaining() : PROVIDER_TIMEOUT_MS;
           if (retryOf && !canRetry()) throw retryOf;
           if (timeoutMs <= 0) throw new ProviderError("timeout", "local_deadline");
-          return generate(request, timeoutMs);
+          const started = performance.now();
+          try {
+            const output = await generate(request, timeoutMs);
+            emitHealth({ event: "provider", stage: providerStage, durationMs: healthElapsed(started),
+              retry: Boolean(retryOf), outcome: "ok" });
+            return output;
+          } catch (error) {
+            emitHealth({ event: "provider", stage: providerStage, durationMs: healthElapsed(started),
+              retry: Boolean(retryOf), outcome: "error",
+              status: error instanceof ProviderError ? error.httpStatus : undefined });
+            throw error;
+          }
         };
         const s = turn.submission;
-        const assessment = s.kind === "message" && s.text.trim() ? await assess(result.state,s.text,undefined,async request => {
+        const assessment = s.kind === "message" && s.text.trim() ? await observeStage("assessment", () => assess(state,s.text,undefined,async request => {
           try {
             return await admittedGenerate(request);
           } catch (error) {
@@ -131,16 +154,20 @@ export function tutoringOrchestration(repo: Repo, admission: Admission, generate
             await new Promise(resolve => setTimeout(resolve, 250));
             return admittedGenerate(request, error);
           }
-        }) : undefined;
+        })) : undefined;
         const transition = evaluateTransition(result.state,s,assessment);
         providerStage = "guidance";
-        const guidance = await guide(transition,undefined,request => admittedGenerate(request));
+        const guidance = await observeStage("guidance", () => guide(transition,undefined,request => admittedGenerate(request)));
         assertLease();
         committing = true;
         const completed = await repo.complete(lease,transition,guidance,
           transition.run.status === "completed" ? recommendationFor(transition.run.reason,
             earliestGap(transition.run.turns.at(-1)!.assessment)?.kind ?? null,transition.run.turns) : undefined);
-        return reply(completed.projection);
+        const response = reply(completed.projection);
+        if (guidance.fallback) emitHealth({ event: "fallback",
+          reason: guidance.fallbackReason === "provider_gateway_timeout" ? "provider_504"
+            : guidance.fallbackReason === "provider_unavailable" ? "provider_503" : "validation" });
+        return response;
       } catch (error) {
         if (error instanceof ProviderError && diagnose) {
           try { diagnose({ stage: providerStage, code: error.code, reason: error.reason,
@@ -166,14 +193,12 @@ export function tutoringOrchestration(repo: Repo, admission: Admission, generate
 
 export function connectTutoringOrchestration(keys: {responses: KeyRing; mac: KeyRing; history: KeyRing; solutions: KeyRing},
   exerciseVersion: string, policyVersion: string) {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key || process.env.GEMINI_MODEL?.trim() !== model) throw new OrchestrationError("configuration",503,1);
-  if (process.env.THINKSTEP_FRESH_STAGING === "1") {
-    if (process.env.THINKSTEP_FRESH_QUOTA_CONFIRMED !== "1") throw new OrchestrationError("configuration",503,1);
-    try { assertFreshExercise(exerciseVersion); }
-    catch { throw new OrchestrationError("configuration",503,1); }
-  }
+  const config = readLiveConfig();
+  if (config.exerciseVersion !== exerciseVersion) throw new OrchestrationError("configuration",503,1);
+  const key = process.env.GEMINI_API_KEY!;
+  const admission = connectAdmission();
+  if (!admission.projectQuotaReady) throw new OrchestrationError("configuration",503,1);
   const repo = connectTutorRepository(keys.responses,keys.mac,{ history:keys.history, solutions:keys.solutions,policyVersion });
-  return { ...tutoringOrchestration(repo,connectAdmission(),(req,timeoutMs) => generateJson(req,key,model,undefined,timeoutMs),exerciseVersion,policyVersion),
+  return { ...tutoringOrchestration(repo,admission,(req,timeoutMs) => generateJson(req,key,config.model,undefined,timeoutMs),exerciseVersion,policyVersion,undefined,config),
     close: repo.close };
 }

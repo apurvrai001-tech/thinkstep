@@ -1,4 +1,5 @@
 import "server-only";
+import { clientFromOwnerRunner } from "./admission/loopback";
 import { publicError, TutorError } from "./tutor-service";
 const MAX_BODY_BYTES = 73_728;
 const headers = { "Cache-Control": "no-store, max-age=0", "X-Content-Type-Options": "nosniff" };
@@ -9,7 +10,8 @@ export function errorResponse(error: unknown) {
 }
 export async function readJson(request: Request): Promise<unknown> {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) throw new TutorError("origin_rejected", 403, false, "Use this application's own origin.");
+  const expectedOrigin = clientFromOwnerRunner(request) ? "http://127.0.0.1:3304" : new URL(request.url).origin;
+  if (origin && origin !== expectedOrigin) throw new TutorError("origin_rejected", 403, false, "Use this application's own origin.");
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite && !["same-origin", "none"].includes(fetchSite.toLowerCase())) {
     throw new TutorError("origin_rejected", 403, false, "Use this application's own origin.");

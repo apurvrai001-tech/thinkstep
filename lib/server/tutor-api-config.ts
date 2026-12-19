@@ -1,4 +1,5 @@
 import "server-only";
+import { liveTutorEnabled } from "./live-config";
 import { z } from "zod";
 import { connectTutoringOrchestration, OrchestrationError } from "./orchestration";
 import { idSchema, keyVersionSchema } from "./postgres/crypto";
@@ -20,6 +21,7 @@ let service: ReturnType<typeof connectTutoringOrchestration> | undefined;
 
 /** Reuse the restricted pools for the lifetime of this Node worker. */
 export function getTutorOrchestration() {
+  if (!liveTutorEnabled()) throw new OrchestrationError("configuration", 503, 1);
   if (service) return service;
   try {
     const exerciseVersion = idSchema.parse(process.env.THINKSTEP_EXERCISE_VERSION_ID);

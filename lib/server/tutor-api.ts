@@ -1,4 +1,6 @@
 import "server-only";
+import { observeRequest } from "./health";
+import { clientFromOwnerRunner } from "./admission/loopback";
 import { z } from "zod";
 import { exercise } from "../tutoring/exercise";
 import { errorResponse, json, readJson } from "./http";
@@ -18,7 +20,7 @@ const submitSchema = startSchema.extend({
 });
 
 function client(request: Request) {
-  const peer = clientFromVercel(request);
+  const peer = process.env.THINKSTEP_ADMISSION_PROXY === "owner-loopback" ? clientFromOwnerRunner(request) : clientFromVercel(request);
   if (!peer) throw new OrchestrationError("admission_unavailable", 503, 1);
   return peer;
 }
@@ -43,36 +45,40 @@ function boundaryError(error: unknown) {
 
 export function tutorApi(getService: () => ReturnType<typeof tutoringOrchestration>) {
   return {
-    async start(request: Request) {
-      try {
-        startSchema.parse(await readJson(request));
-        requireServerCredential(request);
-        const peer = client(request);
-        const started = await getService().start(peer);
-        return json({
-          apiVersion: tutorApiVersion,
-          ...started,
-          exercise,
-          response: {
-            status: "active", submissionCount: 0, hintsUsed: 0, clarificationUsed: false,
-            remainingSubmissions: 3, remainingHints: 2, workedSolutionAuthorized: false, summaryRequired: false,
-          },
-        });
-      } catch (error) {
-        return boundaryError(error);
-      }
+    start(request: Request) {
+      return observeRequest("start", async () => {
+        try {
+          startSchema.parse(await readJson(request));
+          requireServerCredential(request);
+          const peer = client(request);
+          const started = await getService().start(peer);
+          return json({
+            apiVersion: tutorApiVersion,
+            ...started,
+            exercise,
+            response: {
+              status: "active", submissionCount: 0, hintsUsed: 0, clarificationUsed: false,
+              remainingSubmissions: 3, remainingHints: 2, workedSolutionAuthorized: false, summaryRequired: false,
+            },
+          });
+        } catch (error) {
+          return boundaryError(error);
+        }
+      });
     },
-    async submit(request: Request) {
-      try {
-        const { apiVersion, idempotencyKey, ...body } = submitSchema.parse(await readJson(request));
-        requireServerCredential(request);
-        const bearer = capability(request);
-        const peer = client(request);
-        const result = await getService().submit(peer, { ...body, requestId: idempotencyKey, capability: bearer });
-        return json({ apiVersion, version: result.response.submissionCount, ...result });
-      } catch (error) {
-        return boundaryError(error);
-      }
+    submit(request: Request) {
+      return observeRequest("submit", async () => {
+        try {
+          const { apiVersion, idempotencyKey, ...body } = submitSchema.parse(await readJson(request));
+          requireServerCredential(request);
+          const bearer = capability(request);
+          const peer = client(request);
+          const result = await getService().submit(peer, { ...body, requestId: idempotencyKey, capability: bearer });
+          return json({ apiVersion, version: result.response.submissionCount, ...result });
+        } catch (error) {
+          return boundaryError(error);
+        }
+      });
     },
   };
 }

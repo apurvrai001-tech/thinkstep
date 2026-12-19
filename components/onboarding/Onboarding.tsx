@@ -6,7 +6,7 @@ import BrandMark from '@/components/brand/BrandMark'
 import { VoicePicker, type VoiceChoice } from '@/lib/voice/VoicePicker'
 import { useNomiVoice } from '@/lib/voice/use-nomi-voice'
 
-type OnboardingProps = { voiceChoice: VoiceChoice; demo?: boolean; onComplete: () => void }
+type OnboardingProps = { liveAvailable?: boolean; voiceChoice: VoiceChoice; demo?: boolean; onComplete: () => void }
 
 const ArrowIcon = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
@@ -32,7 +32,7 @@ const MicIcon = () => (
   </svg>
 )
 
-export default function Onboarding({ onComplete, demo = false, voiceChoice }: OnboardingProps) {
+export default function Onboarding({ onComplete, demo = false, voiceChoice, liveAvailable = false }: OnboardingProps) {
   const [step, setStep] = useState(0)
   const [heardText, setHeardText] = useState('')
   const steps = demo ? [0, 1, 3] : [0, 1, 2, 3]
@@ -138,6 +138,7 @@ export default function Onboarding({ onComplete, demo = false, voiceChoice }: On
                   >
                     Meet Nomi <ArrowIcon />
                   </button>
+                  {demo && liveAvailable && <a href="/live" className="mt-3 block rounded-full border border-white/15 px-5 py-3 text-center text-sm text-cyan focus-visible:outline">Live Tutor</a>}
                 </div>
               )}
 

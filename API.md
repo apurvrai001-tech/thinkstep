@@ -36,7 +36,7 @@ On an automatic retry, preserve the authorization, entire JSON body, idempotency
 | 409 | `busy`, `lease_lost` | Retry the exact turn after `Retry-After` |
 | 409 | `conflict`, `completed`, `request_failed`, `request_limit` | Request key/body conflict or the session cannot accept this turn |
 | 429 | `rate_limited`, `quota` | Deliberate quota rejection. Observe `Retry-After` |
-| 503 | `configuration`, `admission_unavailable`, `unavailable` | Temporary infrastructure or configuration failure. Observe `Retry-After` |
+| 503 | `configuration`, `admission_unavailable`, `retention_unavailable`, `unavailable` | Temporary infrastructure, retention coverage or configuration failure. Observe `Retry-After` |
 | 503 | `outcome_unknown` | Retry the identical request to reconcile a possible commit |
 
 Errors provide a sanitized code and message, retryability and `attemptConsumed`. A confirmed denial or failure consumes zero new learner turns. `outcome_unknown` reports `attemptConsumed: "unknown"` until reconciliation. Exact replay returns the stored projection and derives its board actions from that same projection.

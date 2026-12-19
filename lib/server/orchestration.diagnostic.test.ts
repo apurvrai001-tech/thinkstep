@@ -16,6 +16,7 @@ describe("bounded staging provider diagnostics", () => {
     { status: 503, elapsed: 11_482, calls: 1, recover: false },
     { status: 504, elapsed: 0, calls: 2, recover: true },
   ])("handles HTTP $status after $elapsed ms (recover=$recover)", async ({ status: httpStatus, elapsed, calls, recover, denyRetry }) => {
+    const logs = vi.spyOn(console, "info").mockImplementation(() => {});
     const clock = vi.spyOn(performance, "now").mockReturnValue(0);
     try {
       const sessionId = randomUUID();
@@ -68,8 +69,17 @@ describe("bounded staging provider diagnostics", () => {
         expect(repo.fail).toHaveBeenCalledExactlyOnceWith(lease,denyRetry || httpStatus === 429 ? "quota" : "unavailable",true);
         expect(repo.complete).not.toHaveBeenCalled();
       }
+      const events = logs.mock.calls.map(call => JSON.parse(call[0]));
+      const providerEvents = events.filter(event => event.event === "provider");
+      expect(providerEvents).toHaveLength(calls);
+      expect(providerEvents[0]).toMatchObject({ stage: "assessment", retry: false, outcome: "error", status: httpStatus });
+      if (calls === 2) expect(providerEvents[1]).toMatchObject({ stage: "assessment", retry: true,
+        outcome: recover ? "ok" : "error" });
+      if (denyRetry) expect(events).toContainEqual(expect.objectContaining({
+        event: "quota_denial", scope: "provider", status: 429,
+      }));
       expect(generate).toHaveBeenCalledTimes(calls);
       expect(admission.providerCall).toHaveBeenCalledTimes(denyRetry ? 2 : calls);
-    } finally { clock.mockRestore(); }
+    } finally { clock.mockRestore(); logs.mockRestore(); }
   });
 });

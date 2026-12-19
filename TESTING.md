@@ -31,3 +31,40 @@ The LAN test reproduced three crypto.randomUUID exceptions before the fix and pa
 ## v1.0.1 release evidence
 
 The owner approved all seven physical-phone acceptance checks. Release preparation passed 27 focused UUID, client and board tests, touch-enabled LAN acceptance, desktop pointer drawing at 1,024 px, all five workspace scroll cases and lint. Publication-file and staged secret scans found zero leaks. The final production build includes strict TypeScript validation. Both local demo servers were stopped after acceptance.
+
+## TASK18E2 targeted retention evidence
+
+Seven isolated PGlite 0.6.1 checks passed using actual 001/002 migrations and typed repository: expiry/cascade, live-parent protection, bounded ordered batches and invalid limits, repeated cleanup, runtime/retention role separation, expired-lease recovery/fencing, and the prepared one-batch SQL transaction. Native multi-connection execution was unavailable because the existing Docker daemon socket was absent. Existing accepted native evidence is reused. No hosted fixture or deletion was performed. See docs/RETENTION.md for exact scope and operator activation requirements.
+
+## TASK19A functional phase closed
+
+Owner accepted TASK18G6 core genuine live completion in5.21 seconds with Demonstrated Understanding, zero hints and supported summary. Prior successful learner flow, replay/reset, mobile, audio and synthetic503/504 evidence is reused. Partial recommendation personalization/Concept Card extension grounding is a documented deferred limitation. No additional functional generation or repeated broad suites are required by this handoff. Future release checks are publication/build/CI and deployment compatibility smoke using existing fixtures with live gates off. Operational owner actions are in docs/PRODUCTION-READINESS.md; this document does not authorize live traffic or ledger writes.
+
+## TASK19B1 native retention concurrency
+
+Six focused native PostgreSQL17.12 checks passed against actual001/002 definitions in an isolated local database: SKIP LOCKED oldest/locked-only behavior, overlapping disjoint bounded workers, rollback/repeated drain, actual cleanup.sql identity/idempotency, runtime/retention separation and active-row guard, plus read-only connection preflight. The cached image was reused with no pull; temporary containers removed. Native verification does not imply hosted cleanup occurred. Hosted read-only metadata confirms the restricted group/function but no dedicated retention LOGIN; authenticated hosted preflight is pending separate setup approval. Existing cascade/lease tests reused.
+
+Only if retention implementation changes, with Node24/dependencies and existing Docker running:
+
+```sh
+THINKSTEP_RETENTION_NATIVE_TEST=1 node work/retention/native-concurrency.mjs
+```
+
+No dotenv or hosted credentials are loaded by this runner; it publishes only an ephemeral loopback port. Do not rerun functional Gemini acceptance for this operational checkpoint.
+
+## TASK19B4 automated retention local checks
+
+63 focused admission/dispatch/live-config tests, strict TypeScript, scoped lint, production build, six native Redis7 exact-Lua cases, four native PostgreSQL17.12 aggregate-function cases and three bounded-batch checks passed. Redis cases cover missing state, idle no-DB path, missing proof forcing DB reconciliation, start/worker race, backlog denial and recovery. PostgreSQL verifies restricted aggregate privilege, locked-only zero with expired rows still reported, later drain and live-row protection. Actual GitHub scheduling, hosted Redis ACL compatibility, hosted deletion, compute/command consumption and fail-closed hosted logging remain activation checks. No Gemini generation or public live traffic was run.
+
+## TASK19B5 hosted configuration checks
+
+Pinned direct Neon preflight verified intended database/schema owner, TLS authorization, owner-role SET privilege and absent 003 function. Exact 003 SQL was applied once. Restricted pooled login then verified function owner, SECURITY DEFINER, fixed search path, retention-only EXECUTE, runtime/PUBLIC denial, three aggregate fields and actual 42501 on session-row SELECT. No purge, session-row result or other migration was run. Existing Upstash Standard token via owner clipboard supported ACL commands; existing app token returned 403. Created two exact-key ACL users. Read-only positive/denial probes verified worker GET/EVAL/TIME, reader GET, worker quota-key denial, reader state/write/admin denial and app heartbeat GET/EVAL denial. No retention-state write or hosted deletion was made. Encrypted recovery package authenticated and restored eight files byte-exactly with private modes, bad-tag/no-overwrite checks; checksums passed. No broad application tests were repeated because application code did not change.
+
+
+TASK19C configuration evidence: private helper syntax check PASS; repository identity/admin PASS; four GitHub Actions secret writes/name metadata PASS; two pinned variable comparisons and disabled retention readback PASS; minimal CA pinned TLS with read-only SELECT1 PASS; git diff --check PASS. No workflow or application regression suite rerun: application/workflow source unchanged. No hosted cleanup or Gemini calls.
+
+
+TASK19D actual checks: CLI project/repository/branch identity and ready alias rollback PASS;20 production variable upload/type/scope metadata PASS;9 nonsecret config readbacks PASS; GitHub retention variable0 PASS; pinned restricted database roles/host/exercise and four key-ring shapes PASS; reader heartbeat GET permitted with missing heartbeat (unhealthy, expected); public homepage HTTPS200/Vercel header PASS using Node TLS. No generation/cleanup/ledger mutations; no application tests rerun because source unchanged. Secret payload functionality, hosted retention and direct-ingress adversarial acceptance remain unrun. git diff --check PASS.
+
+
+TASK19E publication gate: clean staged-source export passes Node24 lint/typecheck,381 unit tests (one hosted opt-in skipped), browser disclosure regressions, production build and high-severity dependency audit. Fixed retention batch assertions to register with Vitest; application behavior unchanged. Git history and staged-diff gitleaks scans PASS; private credentials/receipts/backups/logs excluded. Live/quota-confirmation gates0 and GitHub retention0 verified. Existing project/main integration, public alias and ready v1.0.1 rollback verified. Hosted deployment/CI evidence follows publication; no generation or quota mutation authorized.
