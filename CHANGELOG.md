@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.0
+
+- Restore quota-governed Live Tutor alongside the credential-free Mock Demo.
+- Run restricted five-minute Neon retention with Redis fencing, idle skipping and fail-closed heartbeat health.
+- Preserve initial narration playback, deterministic tutoring policy, fallback guidance and privacy-safe diagnostics.
+- Production quota authority expires at Pacific midnight; missing or stale reconciliation closes live admission automatically.
+
+Core live acceptance, owner-accepted Mock Demo/mobile checks and two genuine scheduled retention successes are reused. Function billing is unverified; Free suitability uses the accepted conditional workload estimates. Recommendation personalization remains partial; independent off-device recovery verification is owner-deferred.
+
 ## v1.0.1
 
 - Keep the desktop lesson inside the viewport with independent conversation and whiteboard scrolling.

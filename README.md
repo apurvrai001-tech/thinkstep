@@ -71,6 +71,6 @@ Release verification covers lint, strict TypeScript, the production build, autom
 
 - The Mock Demo uses one Binary Search exercise and scripted assessment. It recognizes labeled traces, pipe-delimited tables, ranges such as `0..8`, and common exercise questions. Open-ended language can fall outside its rules.
 - The owner accepted the bundled narration after listening and confirmed immediate silence on reset. Installed voice quality varies. Physical microphone transcription remains unverified.
-- Public live generation remains disabled. The local live path passed bounded core acceptance in 5.21 seconds; recommendation personalization remains partial. Existing-service retention, recovery, production configuration and hosted operations must be completed before activation. See [operational release checklist](docs/PRODUCTION-READINESS.md).
+- Live Tutor requires healthy automated retention and current project quota authority; it closes automatically when either is unavailable. Authority requires reconciliation at Pacific-day rollover. Core live acceptance passed in 5.21 seconds; recommendation personalization remains partial. Mock Demo remains credential-free. Actual Function billing is unverified; Free suitability uses conditional workload estimates. See [v1.1.0 notes](docs/RELEASE-v1.1.0.md).
 
 ThinkStep began at PromptWars × PW IOI. The frozen [competition repository](https://github.com/apurvrai001-tech/thinkstep) preserves the original entry in Git history. The existing Vercel site hosts the portfolio Mock Demo.

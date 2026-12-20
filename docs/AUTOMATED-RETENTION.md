@@ -2,6 +2,10 @@ TASK19C configuration update: all four repository Actions secrets and both pinne
 
 # Automated retention implementation — TASK19B4
 
+Current production status: Neon deployment17 runs the authenticated five-minute retention worker with production mode,60-second limit and500-session bound. GitHub remains disabled. Genuine scheduled success and fresh heartbeat verified; older disabled/proposed statuses below are historical. See SCHEDULER-REPLACEMENT.md.
+
+Current TASK19F-NEON-SCHEDULER status: the replacement Neon Function is deployed with execution0 and one disabled five-minute trigger. GitHub retention enablement is0. No hosted cleanup in this task. Use [the replacement implementation record](SCHEDULER-REPLACEMENT.md) for the current activation checkpoint; earlier GitHub scheduler activation instructions below are historical. Keep both schedulers inactive until bounded native acceptance is approved.
+
 TASK19B4 implemented the local worker, Redis state, admission guard, candidate
 aggregate migration and disabled GitHub workflow. TASK19B5 applied only the
 approved aggregate function on the pinned existing Neon database and created
@@ -228,3 +232,14 @@ from the function or token provisioning alone.
 Owner completed CLI authentication. Repository identity and admin access verified before configuration. Four successful secret uploads were followed by secret-name metadata verification; GitHub does not return secret values. Both pinned-host variables were read back and matched private validated configuration; THINKSTEP_RETENTION_ENABLED read back as 0. No workflow run or hosted cleanup was requested.
 
 The full local root.crt bundle exceeded GitHub secret size limits (HTTP422). Extracted the existing trusted issuing root into private github-root.crt (1,940 bytes, mode0600), then verified the intended pinned database using that certificate, full hostname/certificate verification and SELECT1 in a read-only transaction. Used this minimal PEM for THINKSTEP_RETENTION_CA_PEM. Original CA bundle is unchanged and retained in encrypted recovery; the minimal certificate is derivable from it. Other secret inputs are unchanged. No credential values were printed or placed in command arguments; gh received values via stdin. No new key or credential was generated.
+
+
+## TASK19F bounded activation stopped — mandatory evidence unavailable
+
+Owner approved bounded retention activation. Enabled existing GitHub variable and dispatched published workflow at51a1cdc. Run50542772351 SUCCESS: reconcile_wait, deleted0, batches0, oldestExpiredSeconds0, duration316ms. Worker atomically created its fenced reconciliation state/lease, proving that initial write path. This expected first-run wait is NOT healthy cleanup. Read-only verification: state unhealthy, no heartbeat; reader and application PSETEX heartbeat attempts both denied (no heartbeat modified). Full worker settle/DEL/heartbeat publication, scheduled success and hosted backlog recovery remain unverified. No learner rows were deleted.
+
+Mandatory quota reconciliation blocked: no authenticated gcloud/ADC available; Chrome Apple Events JavaScript is disabled; no current authoritative project usage or defensible unobserved-usage bound obtained. Historical daily debit179 is retained as history, not assumed current-day consumption. No quota counter/allocation initialized, renewed, refunded or reset. Production quota receipt/epoch/allocation remain absent. Neon detailed consumption endpoint returned403 (Launch+); project metadata is not a fresh usage meter. GitHub public standard hosted runners remain free under official billing docs, but current Neon/Redis free-tier headroom not proven. No paid API or plan enabled.
+
+Stopped activation on these mandatory blockers and restored THINKSTEP_RETENTION_ENABLED=0, verified readback. Only one manual dispatch occurred; no scheduled run observed. Live/quota-confirmation0 verified via private temporary production pull then removed; /live404. Existing v1.1 candidate deployment/public Mock Demo unchanged. The old19D helper expected alias to still be v1.0.1 and rejected changed rollback identity; no mutation resulted; explicit current gate verification used instead. Full live-mode forwarded-address ingress acceptance remains pending; previous gate-off503/spoof and403-origin checks do not establish live-mode trust. No live enablement, release/tag, push, deployment, Gemini generation or new features. Existing v1.0.1 rollback retained.
+
+Minimum next actions: authenticated read-only current Google project/model quota and usage access with reporting watermark/lag or defensible quiet/reset boundary; authoritative existing Neon/Redis free-tier usage evidence; resume separately bounded retention observation through first reconciliation, scheduled success and backlog/heartbeat evidence; then controlled hosted ingress acceptance before any live activation. Independent off-device verification remains owner-deferred. Changed local STATE.md, SECURITY.md, DECISIONS.md and docs/AUTOMATED-RETENTION.md; no source change or publication.

@@ -1,5 +1,13 @@
 # Release decisions
 
+## TASK19F-PRODUCTION-RETENTION
+
+Use explicit production execution mode with60-second invocation limit; keep bounded diagnostic mode as default, with mandatory absolute expiry. Reject mixed production/expiry settings. Evaluate Function Free suitability through documented workload estimates because official Console summaries omit Function counters; never equate estimates with actual billing. Retain fail-closed live health and no paid expansion, accepting limited portfolio capacity rather than promising sustained outage/load availability.
+
+## TASK19F-NEON-INGRESS — retain native admission checks
+
+The09:48 scheduled delivery failed a combined ingress predicate, with no record identifying the individual condition. Keep method, configured path, exact host and Neon-stripped trusted trigger header checks unchanged. Emit fixed per-predicate rejection markers locally; do not relax authentication or infer a platform mismatch without a genuine delivery containing the new diagnostics. Keep all execution gates disabled pending separate approval.
+
 The v1.0.0 portfolio uses the owner-accepted local demo with fixed Kokoro Heart narration and bounded rule-based assessment. The existing server policy controls hint budgets and solution disclosure. The audio route serves only the capability-authorized current reply.
 
 The owner accepted the voice and reset behavior by listening. Retain the installed-voice picker for device preferences. Preserve the original competition repository and deployment by publishing to a separate thinkstep-portfolio repository.
@@ -140,3 +148,15 @@ TASK19C: GitHub secret CA uses the existing trusted root certificate extracted f
 
 
 TASK19D: owner accepts deferred independent off-device recovery verification; preserve backup/key bytes. Stage existing restricted credentials as Vercel Production Secrets with gates0, direct Vercel ingress and separate heartbeat reader. Leave quota receipt/allocation/epoch absent until explicit fresh reconciliation. Environment configuration does not authorize deployment, cleanup or provider generation.
+
+
+TASK19F: Stop activation when current quota baseline/free-tier headroom cannot be established; close bounded worker attempt with retention flag0. Initial reconcile_wait is expected protocol behavior and cannot count as cleanup/heartbeat/schedule acceptance. Keep public live admission blocked and withhold v1.1.0 until mandatory gates pass.
+
+
+Voice initialization hotfix: dispatch initial narration at successful initial entry using current mute preference; reuse onboarding-activated bundled media element. Do not auto-narrate reset, replenish playback queues or bypass autoplay policy.
+
+TASK19F-NEON-SCHEDULER: deployed only the approved restricted Function and disabled trigger. Keep a separate execution0 gate so provisioning/authentication verification cannot clean up. Explicitly override both injected owner DB URLs and validate the actual runtime. GitHub retention stays0; native activation requires bounded hosted-cleanup approval and genuine schedule/health evidence. Preserve existing Redis protocol and historical quota; no application dependencies or retention-policy changes.
+
+Scheduler replacement recommendation (not implemented): prefer one native Neon Function Trigger in the existing Free Singapore project, preserving the retention core and600-second health gate. Require restricted overrides for both injected owner DB URLs and genuine scheduled acceptance. cron-job.org remains conditional because its30-second limit and documented lack of certificate verification require additional engineering/security approval. See docs/SCHEDULER-REPLACEMENT.md; no resources authorized by this design-only checkpoint.
+
+TASK19F-UNBLOCK: accepted custody and continuous gate-off quiescence across December20 Pacific reset establish the new-day zero-generation baseline, independently of missing metrics; retain historical debit179 unchanged. Published only the approved cron offset at3e8ede4. No genuine schedule event arrived through09:04 UTC; stale heartbeat blocks activation and v1.1.0. Keep worker enabled for automatic recovery, live gates off, and preserve all earlier uncommitted documentation. Do not replace scheduled evidence with manual runs or weaken the600-second health gate.

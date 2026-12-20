@@ -1,5 +1,7 @@
 # Testing ThinkStep
 
+TASK19F-NEON-SCHEDULER:16 focused tests PASS across work/retention/{worker,neon,batch}.test.mjs and lib/server/admission/retention.test.ts. Scoped ESLint, syntax/bundle and whitespace checks PASS. READ ONLY pooled/direct least-privilege preflight PASS; hosted native401 checks (ordinary and forged trigger header) confirm restricted defaults, native routing and disarmed runtime. Deployment4 completed; single disabled trigger/no next run and GitHub variable0 verified. Encrypted recovery supplement checksums and no-plaintext authenticated recovery PASS. No hosted cleanup, genuine scheduled execution, broad functional rerun or Gemini call. The next approval must cover actual bounded cleanup/schedule/health acceptance; see docs/SCHEDULER-REPLACEMENT.md.
+
 Use Node.js 24 and install with `npm ci`. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 For browser acceptance, install Chromium with `npx playwright install chromium`. Start `npm run demo` and run `node work/demo/acceptance.mjs` in another terminal.
@@ -68,3 +70,14 @@ TASK19D actual checks: CLI project/repository/branch identity and ready alias ro
 
 
 TASK19E publication gate: clean staged-source export passes Node24 lint/typecheck,381 unit tests (one hosted opt-in skipped), browser disclosure regressions, production build and high-severity dependency audit. Fixed retention batch assertions to register with Vitest; application behavior unchanged. Git history and staged-diff gitleaks scans PASS; private credentials/receipts/backups/logs excluded. Live/quota-confirmation gates0 and GitHub retention0 verified. Existing project/main integration, public alias and ready v1.0.1 rollback verified. Hosted deployment/CI evidence follows publication; no generation or quota mutation authorized.
+
+
+## Initial narration regression evidence
+
+Published51a1cdc initializes session/UI/board without dispatching the initial narration; voice toggle dispatches latest message. Bounded browser reproduction against original initializer in isolated demo recorded zero lesson play calls. Onboarding plays under gesture but hook previously allocated a new Audio per clip, risking element-specific mobile autoplay permission loss. Fixed components/lesson/LessonWorkspace.tsx to narrate once only on successful initial entry, after existing abort/generation fencing and current enabled-ref check. Reset retains immediate cancellation and does not enqueue initial narration. lib/voice/use-nomi-voice.ts lazily reuses the bundled HTMLAudioElement activated in onboarding across workspace mount. Kokoro assets/UI/tutoring policy unchanged.
+
+Added work/voice-initialization.mjs: four Chromium desktop/mobile-touch cases under user-gesture-required autoplay, enabled/muted pending initialization, initial count, actual advancing media time, single onboarding/lesson audio element, toggle replay, dynamic bundled reply and reset/no queued replay. All four PASS.14 focused browser-voice/narration unit tests PASS; targeted ESLint PASS, Node24 typecheck PASS, diff whitespace PASS. Initial browser script had incorrect Settings locator; corrected to accessible Open settings and reran successfully. Earlier document playing-event probe could not observe detached media; reliable baseline used prototype play-call instrumentation and confirmed zero dispatch. Browser playback verification is not actual human audible or physical iPhone/Safari acceptance; owner audible verification remains recommended. Local credential-free demo remains on127.0.0.1:3199. No Gemini generation, dependencies, infrastructure, push or deployment. Prior owner changes preserved.
+# v1.1.0 operational release verification
+
+Production quota initialization synthetic Lua verification passed single-winner concurrency, invalid evidence rejection, refusal to overwrite counters/authority and historical179 isolation. Native atomic initialization/readback passed. Protected production candidate session admission passed without Gemini generation. Production build/TypeScript, publication-source lint and staged/history secret scans passed. Prior21 focused retention checks and genuine scheduled/heartbeat evidence reused. Repository-wide lint found ignored private scratch files; only intended source lint is claimed. Public post-publication smoke/CI are recorded in STATE.md when complete.
+
