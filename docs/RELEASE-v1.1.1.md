@@ -9,3 +9,5 @@ Prior accepted voice/unit/failure/mobile-context evidence is reused. Release che
 Public Live Tutor and quota confirmation are disabled pending separate project-wide reconciliation. Last production authority expired2026-12-21 08:00UTC. Available CLI returns redacted receipt/authority material; missing usage is never zero. Owner action: provide an authorized unredacted read path plus current all-consumer usage/reporting-lag upper bound, or a verified quiet interval across a Pacific-day reset, then reconcile and atomically renew without lowering existing counters. Historical179/closed records are preserved. Existing Neon retention and GitHub retention0 remain; no provider generation in this release.
 
 Existing public URL and v1.0.1/v1.1.0 rollback references are retained. Rollback never restores credentials or quota counters.
+
+Linux installation uses the upstream ONNX installer's documented CUDA-download skip flag in .npmrc. The optional GPU artifact download failed in the original release attempt; browser WASM assets and CPU package remain available.
