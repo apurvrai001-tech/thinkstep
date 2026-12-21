@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import { z } from "zod";
 
 export const submissionSchema = z.discriminatedUnion("kind", [

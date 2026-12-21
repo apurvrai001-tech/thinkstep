@@ -1,5 +1,33 @@
 # Release decisions
 
+## v1.1.1 owner-approved grant applied
+
+Apply only the exact scoped GPL-3.0-only client and MIT build-support grants approved by owner with confirmed title to supplied code/content. Publish full corresponding source and notices beside client/engine code. Preserve upstream and separate asset terms. Ship voice release with production live/quota-confirmation0 while reconciliation is unresolved; no counter resets or provider checks.
+
+## TASK20F minimum conservative licensing scope
+
+Propose GPL-3.0-only for original browser client and exact MIT permission for build/fixture support, with third-party notices retained. This avoids depending on unresolved engine-only aggregation status. Scope/notice and obligations are prepared in docs/VOICE-LICENSE-PROPOSAL.md for explicit approval. Supplied Nomi/code/content ownership needs owner confirmation despite single-account Git authorship. Prior quiet/reset reconciliation cannot be carried forward after public activation; redacted production receipt is not usage evidence.
+
+## TASK20E conditional approval does not resolve combined-work scope
+
+Apply the owner's explicit STOP condition. Approval for GPL engine distribution is conditional on compatibility and does not grant a GPL license for ThinkStep client code. Existing separate-worker architecture alone does not establish compatibility. Hold v1.1.1 pending qualified assessment of the actual program boundary or explicit owner approval of compatible licensing for the affected owned client scope. Retain accepted runtime evidence.
+
+## TASK20D independently sourced phoneme engine
+
+Replace the opaque binary with pinned eSpeak NG source/patch build. Exact pronunciation data and sampled waveform equality preserve the accepted Heart voice. Independent workers exchange text/IPA and are both owned by the cancellation controller; engine WASM capped at 64 MiB. Provide corresponding source and notices beside object code. GPL applies to engine, Apache terms to adapted upstream normalization, and owner approval of distribution scope remains necessary because worker separation alone cannot settle combined-work applicability.
+
+## TASK20C resource limits and distribution gate
+
+Keep the owner-accepted Heart preset and local architecture. Devices reporting at most 2 GB cannot load weights, and unknown-memory touch devices require an explicit model activation. Release model memory on explicit cancellation even when idle; retain cached assets and keep normal onboarding handoff and playback completion warm. Failed preparation requires deliberate retry. Do not publish the candidate until complete corresponding source and applicable distribution terms for the embedded eSpeak NG engine are established. No project-wide license decision was made.
+
+## TASK20B local neural narration
+
+Use one lazy pinned Kokoro Q8/WASM worker and the existing unlocked media element; retain accepted clips for onboarding/initial question in both modes. Cache model assets only, keep generated audio/text in memory, bound lookahead to one sentence, and terminate loading/busy workers on reset/mute/exit while retaining an idle ready model. Warmup survives normal greeting completion, handoff and reasoning submission. Default Mock Demo does not download the model; explicit production live default is local Heart with no silent device-voice fallback. Devices reporting<=2GB decline model loading; other mobile hardware remains subject to acceptance. Accept measured CPU latency/large memory as explicit local limitations, not a production parity claim. No backend TTS or hosted expansion. Embedded phonemizer engine distribution/license review precedes any future publication.
+
+## TASK20A unified voice proposal, not implementation
+
+Prefer client-only Kokoro worker for dynamic authorized narration, preserving accepted Heart clips and current controller lifecycle. Reproduce renderer speed/pitch processing, not just voice name. Q8/WASM is a candidate requiring audible parity and mobile measurements; FP32 is the fidelity reference and optional WebGPU path. Keep typing available and never silently change voices on failure. No backend TTS or infrastructure expansion proposed. See docs/UNIFIED-VOICE.md for cache/privacy/size limits and approval-stage implementation plan.
+
 ## TASK19F-PRODUCTION-RETENTION
 
 Use explicit production execution mode with60-second invocation limit; keep bounded diagnostic mode as default, with mandatory absolute expiry. Reject mixed production/expiry settings. Evaluate Function Free suitability through documented workload estimates because official Console summaries omit Function counters; never equate estimates with actual billing. Retain fail-closed live health and no paid expansion, accepting limited portfolio capacity rather than promising sustained outage/load availability.

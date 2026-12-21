@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.1
+
+- Use the accepted Heart narration preset for dynamic Live Tutor replies with on-device Kokoro Q8/WASM and retain the prerecorded Mock Demo clips.
+- Cache pinned model assets and display preparation progress. Require explicit model activation on touch devices with unknown memory and decline loading on devices reporting 2 GB or less.
+- Release model memory on explicit stop, mute, reset and lesson exit; retain typed tutoring and avoid automatic voice substitution or repeated failed downloads.
+
+Owner accepted voice quality, playback, latency and responsiveness. The source-built GPL phoneme worker preserves all original pronunciation data and exact sampled WAV output. Owner approved the scoped client GPLv3/MIT grant and supplied-content rights. Client and engine corresponding source and license notices are provided. Live Tutor is disabled pending separate quota renewal; Mock Demo keeps accepted bundled narration. Physical-phone resource/autoplay limitations remain. See [unified voice evidence](docs/UNIFIED-VOICE.md) and [attribution](docs/ATTRIBUTION.md).
+
 ## v1.1.0
 
 - Restore quota-governed Live Tutor alongside the credential-free Mock Demo.

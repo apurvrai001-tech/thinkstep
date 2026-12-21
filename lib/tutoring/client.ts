@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import { browserId } from '../browser-id'
 import { z } from 'zod'
 import { boardActionsForReply } from '../board/tutor-actions'

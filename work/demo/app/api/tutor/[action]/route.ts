@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import { demoError, demoNarration, startDemo, submitDemo } from '@/work/demo/service'
 
 const maxBodyBytes = 73_728

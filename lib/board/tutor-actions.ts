@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import { sanitizeBoardActions, type BoardAction } from './types'
 import type { TraceStep } from '../tutoring/concept-card'
 import type { Misconception, TutoringAction } from '../tutoring/types'

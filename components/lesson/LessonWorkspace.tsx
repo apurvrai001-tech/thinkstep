@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 'use client'
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
@@ -93,7 +96,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   const [voiceEnabled, setVoiceEnabled] = useState(true)
   const voiceEnabledRef = useRef(true)
   const voice = useNomiVoice(voiceChoice.selected)
-  const { isSpeaking, isDictating, stopAll: stopVoice, play } = voice
+  const { isSpeaking, isDictating, stopAll: stopVoice, stopPlayback, play } = voice
   const [summary, setSummary] = useState<LearningSummary | null>(null)
   const [workedSolution, setWorkedSolution] = useState<WorkedSolutionAction | null>(null)
   const [providerFallback, setProviderFallback] = useState(false)
@@ -223,7 +226,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   }, [settingsOpen])
 
   const initializeRun = useCallback(async (narrateInitial = false) => {
-    stopVoice()
+    if (narrateInitial) stopPlayback(); else stopVoice()
     activeRequestRef.current?.abort()
     const controller = new AbortController()
     activeRequestRef.current = controller
@@ -267,7 +270,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
       setProjection(started.response)
       setVisibleExercise(started.exercise)
       if (narrateInitial && voiceEnabledRef.current) {
-        play(initialMessage.text, demo ? '/nomi-audio/lesson.mp3' : undefined)
+        play(initialMessage.text, '/nomi-audio/lesson.mp3')
       }
     } catch {
       if (generation === runGenerationRef.current) {
@@ -276,7 +279,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
     } finally {
       if (generation === runGenerationRef.current) setIsStarting(false)
     }
-  }, [demo, hostedDemo, play, stopVoice])
+  }, [hostedDemo, play, stopVoice, stopPlayback])
 
   const beginInitialRun = useEffectEvent(() => { void initializeRun(true) })
 
@@ -300,9 +303,9 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
   }, [retryAt])
 
   const playReply = (text: string) => {
-    if (!demo) return play(text)
     const session = sessionRef.current
     if (!session || session.version === 0) return play(text, '/nomi-audio/lesson.mp3')
+    if (!demo) return play(text)
     play(text, async signal => {
       const reply = await fetch(hostedDemo ? '/api/mock/audio' : '/api/tutor/audio', {
         method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.capability },
@@ -326,7 +329,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
     if (!pending) return
     pendingRef.current = pending
     submittingRef.current = true
-    stopVoice()
+    stopPlayback()
     setIsLoading(true)
     setRequestError(null)
     const generation = runGenerationRef.current
@@ -877,7 +880,7 @@ export default function LessonWorkspace({ onReplayOnboarding, demo = false, host
                 ×
               </button>
             </div>
-            <div className="mt-4 grid gap-2"><VoicePicker demo={demo} selected={voiceChoice.selected} onSelect={value => { voice.stopAll(); voiceChoice.onSelect(value) }} />
+            <div className="mt-4 grid gap-2"><VoicePicker demo={demo} enabled={voiceEnabled} selected={voiceChoice.selected} onSelect={value => { voice.stopAll(); voiceChoice.onSelect(value) }} />
               <button type="button" className="text-sm text-cyan" onClick={() => voice.isPlaying ? voice.stopAll() : voice.play('Hi, I’m Nomi. Let’s explore binary search together.', '/nomi-audio/welcome.mp3')}>{voice.isPlaying ? 'Stop playback' : 'Preview voice'}</button>
               <p role="status" className="text-xs">{voice.status}</p>
             </div>

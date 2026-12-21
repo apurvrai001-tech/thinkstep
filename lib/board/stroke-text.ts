@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import characterNumbers from 'hershey/lib/characterNumbers.js'
 import encodedRomanSimplex from 'hershey/lib/rowmans.js'
 

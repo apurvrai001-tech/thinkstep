@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import "server-only";
 import { referenceTrace, referenceResult } from "./concept-card";
 import { assessmentSchema, submissionSchema, type Assessment, type ReasoningGap } from "./schemas";

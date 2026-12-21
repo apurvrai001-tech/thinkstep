@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import { summarySchema, type LearningSummary, type Misconception } from "./schemas";
 import type { TerminationReason, Turn } from "./types";
 

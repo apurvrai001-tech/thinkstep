@@ -1,0 +1,10 @@
+Copyright (c) ThinkStep's respective copyright holders.
+
+The original ThinkStep browser-client software identified in CLIENT-LICENSE-SCOPE.txt is licensed under the GNU General Public License, version 3 only (GPL-3.0-only). You may copy, modify and redistribute it under that license. It is supplied without warranty.
+
+The combined browser client is distributed under GPL version 3. Incorporated third-party components retain their copyright notices and applicable licenses. In particular, the eSpeak NG engine and its adapted glue remain GPL-3.0-or-later, and Kokoro-derived normalization remains Apache-2.0.
+
+This grant applies to the listed software and its original embedded interface text. Separate backend software, private operational material, supplied artwork, standalone narration recordings and standalone curriculum documents retain their existing terms. No such exclusion restricts GPL rights in any material that is actually part of the covered client program.
+
+Approved by owner 2026-12-21. Scope is defined exclusively by CLIENT-LICENSE-SCOPE.txt.
+GPLv3 text: LICENSES/GPL-3.0.txt. MIT build-support terms: LICENSES/MIT.txt.

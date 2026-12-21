@@ -38,7 +38,9 @@ Select **Meet Nomi** to hear the greeting. In **Check audio**, keep **Nomi · bu
 
 ## Architecture
 
-The demo recordings use the Heart voice from Kokoro v1.0. The model runs only when preparing the audio assets. The release includes 68 MP3 clips totaling about 2 MB. See [audio attribution and licensing](docs/ATTRIBUTION.md). [Kokoro model card](https://huggingface.co/hexgrad/Kokoro-82M)
+The demo recordings use the Heart voice from Kokoro v1.0. The published v1.1.0 release includes 68 locally generated MP3 clips totaling about 2 MB. See [audio attribution and licensing](docs/ATTRIBUTION.md). [Kokoro model card](https://huggingface.co/hexgrad/Kokoro-82M)
+
+v1.1.1 adds on-device Heart narration for dynamic responses. The browser client has an owner-approved [scoped GPLv3 grant](LICENSE), with MIT build-support permissions and upstream terms preserved. Its eSpeak NG engine has a [pinned build recipe](work/voice-engine/README.md), [license notices](public/nomi-engine/NOTICE.html) and [corresponding source](public/nomi-engine/source.tar.gz). Physical-phone memory/autoplay remain unverified. Live Tutor stays disabled until project-wide quota reconciliation supports a renewed authority.
 
 See [the architecture notes](ARCHITECTURE.md) and [security notes](SECURITY.md).
 

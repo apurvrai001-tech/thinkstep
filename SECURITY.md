@@ -1,5 +1,13 @@
 # Portfolio security notes
 
+TASK20F: PASS — focused browser dependency manifest review, prior engine provenance and accepted source/voice evidence reused; PASS — production config handled privately with only sanitized metadata, no quota mutation or provider generation. PARTIAL — supplied-code/content title requires owner confirmation; client GPL grant prepared but unapplied. FAIL — fresh quota reconciliation cannot be established from redacted production authority and pre-activation quiet evidence. N/A — new runtime tests, backend/retention changes and publication. Evidence: docs/VOICE-LICENSE-PROPOSAL.md.
+
+TASK20E: PASS — preserved accepted corresponding-source/notice evidence and explicit prohibition on relicensing; PASS — no credential/service/backend/quota/retention mutations. FAIL — conditional release-license compatibility remains unresolved for a potentially combined client program; stop condition enforced. PARTIAL — prior physical-mobile limitations retained. N/A — new runtime testing, Gemini generation and hosted publication. Evidence: docs/ATTRIBUTION.md and STATE.md.
+
+TASK20D: PASS — pinned source/toolchain/patch, artifact integrity, opaque engine removed. PASS — bounded independent phoneme interface, authorized voice scope, no text persistence/logging, both worker cancellation, low-memory/text fallback safeguards. PASS — source archive allowlist/retrieval, GPL and upstream notices, exact sample parity, focused lint/build/audit. PARTIAL — physical device memory/autoplay and broader GPL combined-client scope pending owner decision; independent engine corresponding source is complete. N/A — backend/schema, credentials, quota, scheduling, hosted changes and Gemini generation. Evidence: work/voice-engine, public/nomi-engine and docs/ATTRIBUTION.md.
+
+TASK20A-UNIFIED-VOICE assessment: PASS — read-only source/renderer checksum inspection, no learner text/credentials transmitted or audio generated, no runtime/dependency/hosted change. PARTIAL — proposed external artifact pinning/integrity/CSP/CORS/license review and mobile resource/cancellation verification require implementation; browser caching limited to model files, learner-derived audio memory-only. N/A — current API/schema/provider change, UI/accessibility implementation or Gemini/quota operations. Evidence: docs/UNIFIED-VOICE.md, voice controller and renderer provenance; no runtime tests claimed.
+
 TASK19F-QUOTA-ACTIVATE: PASS — synthetic and native atomic authority initialization/readback, no overwrite of project counters/closed records; bounded6/50000/100 allocation expires at Pacific midnight. PASS — staged/history secret scans and clean Foundation CI50661222579; public admission200, foreign origin403, mock audio/reset/no external requests; existing rollback READY and GitHub retention0. PARTIAL — exact Function billing/exhaustion behavior unverified and independent off-device recovery owner-deferred; Free capacity estimates accepted. N/A — Gemini generation/new infrastructure. Evidence: STATE.md release receipts and production initializer tests.
 
 TASK19F-PRODUCTION-ACTIVATE: PASS — restricted production scheduler17, authenticated genuine17:58 tick/fresh heartbeat, retained60-second/500/fencing/health safeguards, GitHub0 and no Gemini/quota/history change. PASS — intended organization is Free, no paid upgrade. PARTIAL — exact Function exhaustion behavior/actual billing unverified; capacity estimates accepted by owner. FAIL — production live authority configuration absent (receipt/epoch/allocation); Live Tutor and release held. Evidence: STATE.md and scoped native/Vercel metadata; no secrets displayed.
@@ -285,3 +293,23 @@ TASK19F checklist: PASS — bounded initial worker claim write and sanitized sum
 
 
 Voice hotfix review: PASS — local bundled Kokoro media unchanged, no external provider calls; PASS — abort/generation fencing and mute checks retained; PASS — real media lifecycle desktop/mobile-touch tests, reset cancels; PASS — visible voice controls and typing fallback unchanged; PARTIAL — human audible and physical Safari acceptance not performed; N/A — credentials/quota/infrastructure changes. Evidence: work/voice-initialization.mjs and STATE.md.
+# TASK20B local voice review
+
+PASS — credentials/provider isolation: only authorized rendered guidance reaches the browser worker; no backend, credential or quota change. Fixture launcher strips application credentials. No Gemini calls made.
+
+PASS — asset integrity/privacy: immutable model revision and model/Heart SHA256 verification on network/cache reads; corrupt voice rejection verified. Cache contains model assets only; generated text/audio remains in memory. Observability contains numeric timings/counts, never learner content.
+
+PASS — cancellation/resource bounds: one worker, bounded sentence/lookahead, load/synthesis/playback deadlines, immediate reset/mute/exit cancellation and stale response fencing. Nine unit checks and four browser failure cases pass, including low-memory no-download guard and late-ready cancellation.
+
+PASS — dependency/runtime separation: pinned dependencies, patched native-only sharp/tar overrides, npm audit zero vulnerabilities; server page traces exclude inference packages. No model weights committed. Unsupported/loading/failure states preserve typing and never silently select another voice.
+
+PARTIAL — device and distribution acceptance: physical-phone memory/autoplay and human audible acceptance remain pending; measured desktop browser RSS grows substantially. Embedded eSpeak NG GPL corresponding-source/notices and distribution implications require review before publication; see docs/ATTRIBUTION.md. No public distribution authorized here.
+
+N/A — database/schema, hosted ingress, credential rotation and infrastructure: unchanged and not retested. Prior evidence and historical records preserved.
+## TASK20C release gates
+
+PASS — memory/download safeguards: fixed asset sizes and hash verification, metadata bound, no allocation at reported <=2 GB, explicit activation on unknown-memory touch devices, release of idle worker on explicit stop, deliberate retries. Evidence: kokoro.worker.ts, kokoro-client.ts, 10 voice unit tests and browser faults.
+
+PASS — policy/privacy and text fallback: authorized projection only, asset-only cache, working typing in unsupported/low-memory cases, no implicit voice substitution. Existing mock initial narration and reset checks pass. PASS — dependency audit, scoped lint/build and intended changed-file credential scan. No inference dependency in server page traces.
+
+PARTIAL — physical mobile resource/autoplay coverage: actual desktop Chromium/WebKit in touch contexts passed, hardware memory ceilings remain unknown. FAIL — embedded-engine distribution gate: exact corresponding source/build inputs and combined-worker license applicability unresolved, documented in docs/ATTRIBUTION.md. N/A — database, quota, hosted ingress, retention, credential changes and provider generation; outside task scope.

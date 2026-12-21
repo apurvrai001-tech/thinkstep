@@ -1,5 +1,9 @@
 # ThinkStep architecture
 
+TASK20D local candidate replaces the embedded phonemizer binary with an independent source-built GPL eSpeak engine. The browser controller owns both dedicated workers, which exchange only text and IPA over MessagePort. Kokoro inference, Heart settings, cache and resource/admission guards are preserved. Source and notices accompany the engine's public static assets. See docs/ATTRIBUTION.md for the remaining distribution decision.
+
+TASK20B local-only voice staging: dynamic authorized guidance uses a lazy Kokoro Q8/WASM worker, with the accepted Heart preset/speed/pitch and fixed recording fast paths. The main controller owns playback/recognition, cancellation and reply-generation fences; the worker owns pinned/hash-verified asset loading, asset-only caching and bounded sentence inference. No TTS backend or new hosted infrastructure. Public deployment remains v1.1.0 with its prior narration until separately approved publication. See docs/UNIFIED-VOICE.md for actual resource measurements and limits.
+
 The Next.js workspace keeps the current session, draft, and pending submission in memory. It sends versioned requests and validates each returned projection before updating the conversation and board. The Concept Card and worked trace stay server-side. The deterministic tutoring policy owns the turn and hint budgets, completion, disclosure, and understanding label. One policy projection scopes chat, speech, and the shared whiteboard.
 
 The standalone localhost demo serves the same workspace with a v2 fixture service. Its scripted assessment feeds the real tutoring policy and its sessions live in process memory. The launcher builds a temporary application from the required UI, policy, fixtures, and assets. Its narration route checks the current server-authorized reply and serves pre-rendered sentence clips. Three public clips cover onboarding and the initial prompt.

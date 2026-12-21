@@ -22,6 +22,9 @@ try {
   } else {
     const calls = []
     await page.addInitScript(() => {
+      // This case verifies an explicitly chosen device voice. Real neural
+      // default/cancellation checks live in unified-voice-*.py.
+      window.Worker = undefined
       window.liveSpeech = { texts: [], active: null }
       const voice = { name: 'Samantha', voiceURI: 'synthetic-local', lang: 'en-US', localService: true, default: true }
       Object.defineProperty(window, 'speechSynthesis', { value: {
@@ -54,10 +57,12 @@ try {
     })
     const forbidden = []
     page.on('request', request => {
-      if (/\/api\/mock|\/api\/tutor\/audio|nomi-audio/.test(request.url())) forbidden.push(request.url())
+      if (/\/api\/mock|\/api\/tutor\/audio/.test(request.url())) forbidden.push(request.url())
     })
     await page.goto(origin + '/live')
-    for (const name of [/Meet Nomi/, /Connect Gemini/, /Continue with Default Gemini/, /Start Lesson/]) await page.getByRole('button', { name }).click()
+    for (const name of [/Meet Nomi/, /Connect Gemini/, /Continue with Default Gemini/]) await page.getByRole('button', { name }).click()
+    await page.getByLabel('Nomi’s voice').selectOption('synthetic-local')
+    await page.getByRole('button', { name: /Start Lesson/ }).click()
     const input = page.getByRole('textbox', { name: 'Your reasoning' })
     await expect(input).toBeEnabled()
     await input.fill('Synthetic learner reasoning moves the wrong boundary.')

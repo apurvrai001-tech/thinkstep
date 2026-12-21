@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import type { Assessment, LearnerSubmission, LearningSummary, Misconception } from "./schemas";
 import type { referenceTrace, referenceResult } from "./concept-card";
 export type { Assessment, AssessmentOutcome, LearnerSubmission, SubmissionIntent,

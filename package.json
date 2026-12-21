@@ -1,7 +1,13 @@
 {
   "name": "thinkstep",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
+  "overrides": {
+    "sharp": "0.35.6",
+    "onnxruntime-node": {
+      "tar": "8.0.2"
+    }
+  },
   "engines": {
     "node": ">=24.0.0 <25"
   },
@@ -20,6 +26,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "@huggingface/transformers": "3.8.1",
     "@upstash/redis": "1.41.1",
     "hershey": "2.1.7",
     "next": "^16.3.0",

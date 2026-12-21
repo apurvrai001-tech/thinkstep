@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 import { referenceResult, referenceTrace } from '@/lib/tutoring/concept-card'
 import { isExplicitSolutionRequest } from '@/lib/tutoring/policy'
 import type { Assessment, Misconception } from '@/lib/tutoring/schemas'

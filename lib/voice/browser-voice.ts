@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 const characterVoice = /\b(?:albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|superstar|eddy|flo|fred|grandma|grandpa|ralph|reed|rocko|sandy|shelley|trinoids|whisper|wobble|zarvox|novelty)\b/i
 const familiarVoice = /\b(?:samantha|ava|serena|aria|jenny|karen|moira|allison|susan|tessa|veena|victoria|zoe|fiona|zira|salli|joanna)\b/i
 

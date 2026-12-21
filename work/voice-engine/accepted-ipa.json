@@ -1,0 +1,235 @@
+[
+  {
+    "text": "Hi, I’m Nohmee. Let’s explore binary search together.",
+    "raw": [
+      "hˈaɪ",
+      "aɪm nˈoʊmiː",
+      "lˈɛts ɛksplˈoːɹ bˈaɪnɚɹi sˈɜːtʃ təɡˈɛðɚ"
+    ],
+    "normalized": "hˈaɪ, aɪm nˈoʊmiː. lˈɛts ɛksplˈoːɹ bˈaɪnɚɹi sˈɜːtʃ təɡˈɛðɚ."
+  },
+  {
+    "text": "I’m lost",
+    "raw": [
+      "aɪm lˈɔst"
+    ],
+    "normalized": "aɪm lˈɔst"
+  },
+  {
+    "text": "No worries!",
+    "raw": [
+      "nˈoʊ wˈʌɹiz"
+    ],
+    "normalized": "nˈoʊ wˈʌɹiz!"
+  },
+  {
+    "text": "Think of a sorted list.",
+    "raw": [
+      "θˈɪŋk əvə sˈɔːɹɾᵻd lˈɪst"
+    ],
+    "normalized": "θˈɪŋk əvə sˈɔːɹɾᵻd lˈɪst."
+  },
+  {
+    "text": "What happens at index four?",
+    "raw": [
+      "wˌʌt hˈæpənz æɾ ˈɪndɛks fˈoːɹ"
+    ],
+    "normalized": "wˌʌt hˈæpənz æɾ ˈɪndɛks fˈoːɹ?"
+  },
+  {
+    "text": "The middle index equals the average of low and high, rounded down.",
+    "raw": [
+      "ðə mˈɪdəl ˈɪndɛks ˈiːkwəlz ðɪ ˈævɹɪdʒ ʌv lˈoʊ ænd hˈaɪ",
+      "ɹˈaʊndᵻd dˈaʊn"
+    ],
+    "normalized": "ðə mˈɪdəl ˈɪndɛks ˈiːkwəlz ðɪ ˈævɹɪdʒ ʌv lˈoʊ ænd hˈaɪ, ɹˈaʊndᵻd dˈaʊn."
+  },
+  {
+    "text": "Set low to five.",
+    "raw": [
+      "sˈɛt lˈoʊ tə fˈaɪv"
+    ],
+    "normalized": "sˈɛt lˈoʊ tə fˈaɪv."
+  },
+  {
+    "text": "Set high to five.",
+    "raw": [
+      "sˈɛt hˈaɪ tə fˈaɪv"
+    ],
+    "normalized": "sˈɛt hˈaɪ tə fˈaɪv."
+  },
+  {
+    "text": "The target is thirty-one.",
+    "raw": [
+      "ðə tˈɑːɹɡɪt ɪz θˈɜːɾiwˌʌn"
+    ],
+    "normalized": "ðə tˈɑːɹɡɪt ɪz θˈɜːɾiwˌʌn."
+  },
+  {
+    "text": "The first middle element is twenty-three, which is smaller than thirty-one.",
+    "raw": [
+      "ðə fˈɜːst mˈɪdəl ˈɛlɪmənt ɪz twˈɛntiθɹˈiː",
+      "wˌɪtʃ ɪz smˈɔːlɚ ðɐn θˈɜːɾiwˌʌn"
+    ],
+    "normalized": "ðə fˈɜːst mˈɪdəl ˈɛlɪmənt ɪz twˈɛntiθɹˈiː, wˌɪtʃ ɪz smˈɔːlɚ ðɐn θˈɜːɾiwˌʌn."
+  },
+  {
+    "text": "Compare the target against the middle value.",
+    "raw": [
+      "kəmpˈɛɹ ðə tˈɑːɹɡɪt ɐɡˈɛnst ðə mˈɪdəl vˈæljuː"
+    ],
+    "normalized": "kəmpˈɛɹ ðə tˈɑːɹɡɪt ɐɡˈɛnst ðə mˈɪdəl vˈæljuː."
+  },
+  {
+    "text": "Can you explain why the left half can be discarded?",
+    "raw": [
+      "kæn juː ɛksplˈeɪn wˌaɪ ðə lˈɛft hˈæf kæn biː dɪskˈɑːɹdᵻd"
+    ],
+    "normalized": "kæn juː ɛksplˈeɪn wˌaɪ ðə lˈɛft hˈæf kæn biː dɪskˈɑːɹdᵻd?"
+  },
+  {
+    "text": "Try a different way to look at it.",
+    "raw": [
+      "tɹˈaɪ ɐ dˈɪfɹənt wˈeɪ tə lˈʊk ˈæɾɪt"
+    ],
+    "normalized": "tɹˈaɪ ɐ dˈɪfɹənt wˈeɪ tə lˈʊk ˈæɾɪt."
+  },
+  {
+    "text": "The array is sorted in ascending order.",
+    "raw": [
+      "ðɪ ɚɹˈeɪ ɪz sˈɔːɹɾᵻd ɪn ɐsˈɛndɪŋ ˈɔːɹdɚ"
+    ],
+    "normalized": "ðɪ ɚɹˈeɪ ɪz sˈɔːɹɾᵻd ɪn ɐsˈɛndɪŋ ˈɔːɹdɚ."
+  },
+  {
+    "text": "Check index 0, index 8, and index 4.",
+    "raw": [
+      "tʃˈɛk ˈɪndɛks zˈiəɹoʊ",
+      "ˈɪndɛks ˈeɪt",
+      "ænd ˈɪndɛks fˈoːɹ"
+    ],
+    "normalized": "tʃˈɛk ˈɪndɛks zˈiəɹoʊ, ˈɪndɛks ˈeɪt, ænd ˈɪndɛks fˈoːɹ."
+  },
+  {
+    "text": "mid equals floor of low plus high divided by two",
+    "raw": [
+      "mˈɪd ˈiːkwəlz flˈoːɹ ʌv lˈoʊ plˈʌs hˈaɪ dᵻvˈaɪdᵻd baɪ tˈuː"
+    ],
+    "normalized": "mˈɪd ˈiːkwəlz flˈoːɹ ʌv lˈoʊ plˈʌs hˈaɪ dᵻvˈaɪdᵻd baɪ tˈuː"
+  },
+  {
+    "text": "3, 8, 12, 17, 23, 31, 38, 42, 56",
+    "raw": [
+      "θɹˈiː",
+      "ˈeɪt",
+      "twˈɛlv",
+      "sˈɛvəntˌiːn",
+      "twˈɛnti θɹˈiː",
+      "θˈɜːɾi wˈʌn",
+      "θˈɜːɾi ˈeɪt",
+      "fˈoːɹɾi tˈuː",
+      "fˈɪfti sˈɪks"
+    ],
+    "normalized": "θɹˈiː, ˈeɪt, twˈɛlv, sˈɛvəntˌiːn, twˈɛnti θɹˈiː, θˈɜːɾi wˈʌn, θˈɜːɾi ˈeɪt, fˈoːɹɾi tˈuː, fˈɪfti sˈɪks"
+  },
+  {
+    "text": "Demonstrated Understanding",
+    "raw": [
+      "dˈɛmənstɹˌeɪɾᵻd ˌʌndɚstˈændɪŋ"
+    ],
+    "normalized": "dˈɛmənstɹˌeɪɾᵻd ˌʌndɚstˈændɪŋ"
+  },
+  {
+    "text": "O(log n) versus O(n)",
+    "raw": [
+      "ˈoʊ lˈɔɡ ˈɛn vˈɜːsᵻz ˈoʊ ˈɛn"
+    ],
+    "normalized": "ˈoʊ«lˈɔɡ ˈɛn» vˈɜːsᵻz ˈoʊ«ˈɛn»"
+  },
+  {
+    "text": "algorithm, algorithmic, recursion, logarithm",
+    "raw": [
+      "ˈælɡɚɹˌɪθəm",
+      "ˌælɡɚɹˈɪθmɪk",
+      "ɹᵻkˈɜːʃən",
+      "lˈɑːɡɚɹˌɪθəm"
+    ],
+    "normalized": "ˈælɡɚɹˌɪθəm, ˌælɡɚɹˈɪθmɪk, ɹᵻkˈɜːʃən, lˈɑːɡɚɹˌɪθəm"
+  },
+  {
+    "text": "That’s a great start.",
+    "raw": [
+      "ðæts ɐ ɡɹˈeɪt stˈɑːɹt"
+    ],
+    "normalized": "ðæts ɐ ɡɹˈeɪt stˈɑːɹt."
+  },
+  {
+    "text": "The word binary means two.",
+    "raw": [
+      "ðə wˈɜːd bˈaɪnɚɹi mˈiːnz tˈuː"
+    ],
+    "normalized": "ðə wˈɜːd bˈaɪnɚɹi mˈiːnz tˈuː."
+  },
+  {
+    "text": "You’ve got this!",
+    "raw": [
+      "juːv ɡɑːt ðˈɪs"
+    ],
+    "normalized": "juːv ɡɑːt ðˈɪs!"
+  },
+  {
+    "text": "2026, 3.14, 9:05, $2.50",
+    "raw": [
+      "tˈuː θˈaʊzənd twˈɛnti sˈɪks",
+      "θɹˈiː pɔɪnt wˈʌn fˈoːɹ",
+      "nˈaɪn zˈiəɹoʊ fˈaɪv",
+      "dˈɑːlɚ tˈuː pɔɪnt fˈaɪv zˈiəɹoʊ"
+    ],
+    "normalized": "twˈɛnti twˈɛnti sˈɪks, θɹˈiː pˈɔɪnt wˈʌn fˈoːɹ, nˈaɪn ˈoʊ fˈaɪv, tˈuː dˈɑːlɚz ænd fˈɪfti sˈɛnts"
+  },
+  {
+    "text": "Nohmee, Kokoro and Gemini",
+    "raw": [
+      "nˈoʊmiː",
+      "kəkˈoːɹoʊ ænd dʒˈɛmᵻnˌaɪ"
+    ],
+    "normalized": "nˈoʊmiː, kˈoʊkəɹoʊ ænd dʒˈɛmᵻnˌaɪ"
+  },
+  {
+    "text": "Correct — three comparisons.",
+    "raw": [
+      "kɚɹˈɛkt",
+      "θɹˈiː kəmpˈæɹɪsənz"
+    ],
+    "normalized": "kɚɹˈɛkt — θɹˈiː kəmpˈæɹɪsənz."
+  },
+  {
+    "text": "What if the target isn’t present?",
+    "raw": [
+      "wˌʌt ɪf ðə tˈɑːɹɡɪt ˌɪzənt pɹˈɛzənt"
+    ],
+    "normalized": "wˌʌt ɪf ðə tˈɑːɹɡɪt ˌɪzənt pɹˈɛzənt?"
+  },
+  {
+    "text": "8 − 4 = 4",
+    "raw": [
+      "ˈeɪt mˈaɪnəs fˈoːɹ ˈiːkwəlz fˈoːɹ"
+    ],
+    "normalized": "ˈeɪt mˈaɪnəs fˈoːɹ ˈiːkwəlz fˈoːɹ"
+  },
+  {
+    "text": "Use the remaining half, not the discarded half.",
+    "raw": [
+      "jˈuːs ðə ɹᵻmˈeɪnɪŋ hˈæf",
+      "nˌɑːt ðə dɪskˈɑːɹdᵻd hˈæf"
+    ],
+    "normalized": "jˈuːs ðə ɹᵻmˈeɪnɪŋ hˈæf, nˌɑːt ðə dɪskˈɑːɹdᵻd hˈæf."
+  },
+  {
+    "text": "Try the same reasoning with duplicates.",
+    "raw": [
+      "tɹˈaɪ ðə sˈeɪm ɹˈiːzənɪŋ wɪð dˈuːplᵻkˌeɪts"
+    ],
+    "normalized": "tɹˈaɪ ðə sˈeɪm ɹˈiːzənɪŋ wɪð dˈuːplᵻkˌeɪts."
+  }
+]

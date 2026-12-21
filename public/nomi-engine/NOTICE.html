@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomi voice engine licenses and source</title>
+<main>
+  <h1>Nomi voice engine licenses and source</h1>
+  <p>Copyright © ThinkStep's respective copyright holders. The combined ThinkStep browser client is distributed under GNU GPL version 3, without warranty. You may copy, modify and redistribute the covered client under that license. <a href="CLIENT-LICENSE.txt">Exact scope and terms</a>, <a href="GPL-3.0.txt">GPL text</a>, <a href="CLIENT-MIT.txt">MIT build-support grant</a> and <a href="client-source.tar.gz" download>complete client source and build instructions</a> are available here. <a href="THIRD-PARTY-NOTICES.txt">Dependency notices</a> retain their upstream terms.</p>
+  <p>Nomi uses eSpeak NG to convert text to English phonemes on your device. The standalone phoneme worker, its adapter and the adapted engine are governed by the GNU General Public License version 3 or later, with upstream permissive notices preserved. They come without warranty. You may use, study, modify and redistribute the covered program under those terms.</p>
+  <ul>
+    <li><a href="GPL-3.0.txt">GNU GPL version 3</a></li>
+    <li><a href="source.tar.gz" download>Complete corresponding engine source and build instructions</a></li>
+    <li><a href="ESPEAK-APACHE.txt">eSpeak NG Apache notice</a>, <a href="ESPEAK-BSD2.txt">BSD notice</a>, <a href="ESPEAK-UCD.txt">Unicode data notice</a></li>
+    <li><a href="EMSCRIPTEN-LICENSE.txt">Emscripten license</a>, <a href="EMSCRIPTEN-AUTHORS.txt">authors</a>, <a href="MUSL-COPYRIGHT.txt">musl notices</a>, <a href="LIBCXX-LICENSE.txt">libc++</a>, <a href="LIBCXXABI-LICENSE.txt">libc++abi</a>, <a href="COMPILER-RT-LICENSE.txt">compiler-rt</a>, <a href="LIBUNWIND-LICENSE.txt">libunwind</a></li>
+  </ul>
+  <p>Engine source: eSpeak NG revision <code>0dfd1d77dd7f96ef1ea6856c9fa5cfac01599582</code>, with pronunciation patch <code>b774a8fd712e2b43510c1cb6c2b8cd3f22fe0a86</code> and the included IPA adapter. Built with Emscripten 3.1.30.</p>
+  <p>The separate Kokoro speech model and adapted text normalization use <a href="KOKORO-APACHE-2.0.txt">Apache 2.0</a>. See the <a href="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231">pinned model</a> and <a href="https://github.com/hexgrad/kokoro/tree/664c76a704021239ba59c84dcbaa4d3dece01fe9/kokoro.js">normalization source</a>.</p>
+  <p>Inference uses <a href="TRANSFORMERS-APACHE-2.0.txt">Transformers.js (Apache 2.0)</a> and <a href="ONNX-RUNTIME-MIT.txt">ONNX Runtime (MIT)</a> with its <a href="ONNX-THIRD-PARTY-NOTICES.txt">third-party notices</a>.</p>
+</main>
+</html>

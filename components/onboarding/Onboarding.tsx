@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 'use client'
 
 import { useState } from 'react'
@@ -133,7 +136,7 @@ export default function Onboarding({ onComplete, demo = false, voiceChoice, live
                   </div>
                   <button
                     type="button"
-                    onClick={() => { voice.play('Hi, I’m Nomi. Let’s explore binary search together.', '/nomi-audio/welcome.mp3'); setStep(1) }}
+                    onClick={() => { voice.play('Hi, I’m Nomi. Let’s explore binary search together.', '/nomi-audio/welcome.mp3'); voice.prepare(); setStep(1) }}
                     className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                   >
                     Meet Nomi <ArrowIcon />
@@ -186,7 +189,7 @@ export default function Onboarding({ onComplete, demo = false, voiceChoice, live
                     </button>
                     <button
                       type="button"
-                      onClick={() => { voice.stopAll(); setStep(demo ? 3 : 2) }}
+                      onClick={() => { voice.stopPlayback(); setStep(demo ? 3 : 2) }}
                       className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                     >
                       {demo ? 'Check audio' : 'Connect Gemini'} <ArrowIcon />
@@ -274,7 +277,7 @@ export default function Onboarding({ onComplete, demo = false, voiceChoice, live
                   </p>
                   <button
                     type="button"
-                    onClick={() => { voice.stopAll(); onComplete() }}
+                    onClick={() => { voice.stopPlayback(); onComplete() }}
                     className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sun px-5 text-sm font-bold text-night-950 transition-colors hover:bg-[#ffe58a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun"
                   >
                     Start Lesson <ArrowIcon />

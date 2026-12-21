@@ -1,7 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { dictationError, preferredEnglishVoice, spokenText } from './browser-voice'
+import { cancelKokoro, getKokoroState, getServerKokoroState, kokoroChunks, prepareKokoro, subscribeKokoro } from './kokoro-client'
 
 // Reuse the media element activated by onboarding's user gesture across the
 // onboarding/workspace handoff. A new element can lose mobile autoplay permission.
@@ -19,6 +23,7 @@ const phaseLabel: Record<VoicePhase, string> = {
 }
 
 export function useNomiVoice(selected = '') {
+  const neural = useSyncExternalStore(subscribeKokoro, getKokoroState, getServerKokoroState)
   const [phase, setPhase] = useState<VoicePhase>('idle')
   const [notice, setNotice] = useState('')
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
@@ -50,11 +55,15 @@ export function useNomiVoice(selected = '') {
     }
   }, [clearTimer])
 
-  const stopAll = useCallback(() => {
+  const stopPlayback = useCallback(() => {
     release()
     setPhase('idle')
     setNotice('')
   }, [release])
+  const stopAll = useCallback(() => {
+    stopPlayback()
+    cancelKokoro(true)
+  }, [stopPlayback])
 
   useEffect(() => {
     // Warm up browser voice discovery. Read the current voice list at playback time.
@@ -68,8 +77,10 @@ export function useNomiVoice(selected = '') {
 
   const play = useCallback((text: string, clip?: string | ((signal: AbortSignal) => Promise<Blob>)) => {
     if (!text.trim()) return
-    stopAll()
-    if (selected === 'bundled' && clip) {
+    release()
+    setPhase('idle')
+    setNotice('')
+    if (selected === 'bundled' || selected === 'kokoro') {
       const audio = narrationAudio ??= new Audio()
       const controller = new AbortController()
       let url = ''
@@ -88,17 +99,31 @@ export function useNomiVoice(selected = '') {
       }
       setPhase('audio-starting')
       audio.onplaying = () => { if (!controller.signal.aborted) setPhase('speaking') }
-      audio.onended = () => { if (!controller.signal.aborted) stopAll() }
-      audio.onerror = failed
       const start = async () => {
-        if (typeof clip === 'string') audio.src = clip
-        else {
-          const blob = await clip(controller.signal)
-          if (controller.signal.aborted) return
-          url = URL.createObjectURL(blob)
-          audio.src = url
+        async function* sources() {
+          if (clip && (selected === 'bundled' || typeof clip === 'string')) {
+            yield typeof clip === 'string' ? clip : await clip(controller.signal)
+          } else yield* kokoroChunks(text, controller.signal)
         }
-        await audio.play()
+        for await (const source of sources()) {
+          if (controller.signal.aborted) return
+          if (url) { URL.revokeObjectURL(url); url = '' }
+          audio.src = typeof source === 'string' ? source : (url = URL.createObjectURL(source))
+          await new Promise<void>((resolve, reject) => {
+            const abort = () => reject(new DOMException('Cancelled', 'AbortError'))
+            const finish = (error?: Error) => {
+              clearTimer()
+              controller.signal.removeEventListener('abort', abort)
+              if (error) reject(error); else resolve()
+            }
+            controller.signal.addEventListener('abort', abort, { once: true })
+            audio.onended = () => { if (!controller.signal.aborted) setPhase('audio-starting'); finish() }
+            audio.onerror = () => finish(Error('Playback unavailable'))
+            timeoutRef.current = window.setTimeout(() => finish(Error('Playback timeout')), 60000)
+            void audio.play().catch(() => finish(Error('Playback unavailable')))
+          })
+        }
+        if (!controller.signal.aborted) stopPlayback()
       }
       void start().catch(failed)
       return
@@ -171,7 +196,7 @@ export function useNomiVoice(selected = '') {
     } catch {
       failed()
     }
-  }, [selected, clearTimer, stopAll])
+  }, [selected, clearTimer, stopAll, stopPlayback, release])
 
   const toggleDictation = (onTranscript: (text: string) => void) => {
     const active = recognitionRef.current
@@ -237,7 +262,13 @@ export function useNomiVoice(selected = '') {
   const isDictating = phase === 'mic-starting' || phase === 'listening' || phase === 'mic-finishing'
   return {
     phase, isDictating, isSpeaking: phase === 'speaking', isPlaying: phase === 'audio-starting' || phase === 'speaking',
-    status: phaseLabel[phase] || notice, play, stopAll, toggleDictation,
+    status: selected === 'kokoro' && neural.phase === 'loading'
+      ? `Preparing Nomi on this device… ${neural.progress}%. You can keep typing.`
+      : phaseLabel[phase] || (selected === 'kokoro' && neural.phase === 'deferred'
+        ? 'Read Nomi’s reply, or enable on-device voice in settings.' : notice),
+    play, stopAll, toggleDictation,
+    stopPlayback,
+    prepare: () => { if (selected === 'kokoro') void prepareKokoro().catch(() => {}) },
     hasRecognition: () => recognitionRef.current !== null,
   }
 }

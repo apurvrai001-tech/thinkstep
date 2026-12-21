@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 export type BoardAnchor = 'top-left' | 'top-center' | 'center' | 'bottom-left' | 'bottom-center'
 
 export type BoardColor = 'ink' | 'blue' | 'red' | 'green'

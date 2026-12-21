@@ -1,0 +1,67 @@
+Approved 2026-12-21; only listed original software receives new grants.
+
+GPL-3.0-only
+app/globals.css
+app/layout.tsx
+components/TutorWorkspace.tsx
+components/brand/BrandMark.tsx
+components/brand/NomiPortrait.tsx
+components/lesson/LessonWorkspace.tsx
+components/lesson/Whiteboard.tsx
+components/onboarding/Onboarding.tsx
+lib/board/layout.ts
+lib/board/stroke-text.ts
+lib/board/tutor-actions.ts
+lib/board/types.ts
+lib/browser-id.ts
+lib/key-storage.ts
+lib/tutoring/client.ts
+lib/tutoring/exercise.ts
+lib/tutoring/projection.ts
+lib/tutoring/schemas.ts
+lib/tutoring/types.ts
+lib/voice/VoicePicker.tsx
+lib/voice/browser-voice.ts
+lib/voice/kokoro-audio.ts
+lib/voice/kokoro-client.ts
+lib/voice/kokoro.worker.ts
+lib/voice/phoneme-port.ts
+lib/voice/use-nomi-voice.ts
+
+MIT build-support grant
+package.json
+package-lock.json
+next.config.ts
+tsconfig.json
+next-env.d.ts
+postcss.config.mjs
+eslint.config.mjs
+app/page.tsx
+app/live/page.tsx
+types/hershey.d.ts
+types/speech.d.ts
+lib/tutoring/concept-card.ts
+lib/tutoring/deterministic-guidance.ts
+lib/tutoring/policy.ts
+lib/tutoring/summary.ts
+work/demo/launch.mjs
+work/demo/next.config.ts
+work/demo/assessment.ts
+work/demo/service.ts
+work/demo/fixtures.json
+work/demo/app/page.tsx
+work/demo/app/api/tutor/[action]/route.ts
+
+Apache-2.0 retained
+lib/voice/kokoro-phonemize.ts
+
+GPL-3.0-or-later retained
+public/nomi-engine/engine-api.mjs
+public/nomi-engine/phoneme-worker.mjs
+work/voice-engine/phonemes.c
+work/voice-engine/build.sh
+work/voice-engine/build-in-container.sh
+
+Third-party terms retained for engine source/binaries/patch and dependencies.
+Separate artwork, MP3 narration and documents retain existing terms.
+No broader backend or repository-wide license grant.

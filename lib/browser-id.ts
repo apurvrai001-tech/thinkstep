@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Licensing grant applied 2026-12-21 by owner approval.
+ */
 // getRandomValues is also available on HTTP LAN origins used for phone testing.
 // Keep UUID generation cryptographically random on every supported origin.
 export function browserId(): string {
